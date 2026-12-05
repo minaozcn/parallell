@@ -10,7 +10,7 @@ import { Avatar } from "@/components/avatar";
 import { space, radius } from "@/constants/tokens";
 
 // Profil fotoğrafı, ad ve "hakkında" yazısı tek ekranda.
-// Fotoğraf seçilir seçilmez yüklenir; ad ve yazı "Kaydet" ile kaydedilir.
+// Hiçbir değişiklik "Kaydet"e basılana kadar sunucuya gitmez; çıkarsan değişiklikler kaybolur.
 export default function ProfileEdit() {
   const colors = useColors();
   const [initial, setInitial] = useState<{ name: string; bio: string } | null>(null);
@@ -18,7 +18,8 @@ export default function ProfileEdit() {
   const [bio, setBio] = useState("");
   const [saving, setSaving] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
-  const [avatarBusy, setAvatarBusy] = useState(false);
+  // Kaydedilmeyi bekleyen fotoğraf değişikliği: yeni fotoğraf ya da kaldırma
+  const [pendingAvatar, setPendingAvatar] = useState<{ kind: "set"; uri: string } | { kind: "remove" } | null>(null);
   // Kırpılan fotoğraf yüklenmeden önce dairesel önizlemede gösterilir
   const [previewUri, setPreviewUri] = useState<string | null>(null);
 
@@ -33,7 +34,12 @@ export default function ProfileEdit() {
       .catch((e) => Alert.alert("Yüklenemedi", e.message));
   }, []);
 
-  const changed = initial !== null && (name.trim() !== initial.name || bio.trim() !== initial.bio);
+  const changed =
+    initial !== null && (name.trim() !== initial.name || bio.trim() !== initial.bio || pendingAvatar !== null);
+
+  // Ekranda görünen fotoğraf: bekleyen değişiklik varsa o, yoksa kayıtlı olan
+  const shownAvatar =
+    pendingAvatar?.kind === "set" ? pendingAvatar.uri : pendingAvatar?.kind === "remove" ? null : avatarUrl;
 
   async function pickAvatar() {
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -46,37 +52,23 @@ export default function ProfileEdit() {
     setPreviewUri(result.assets[0].uri); // önce önizleme: kullanıcı daire içinde nasıl duracağını görsün
   }
 
-  async function confirmAvatar() {
+  function confirmAvatar() {
     if (!previewUri) return;
-    const uri = previewUri;
+    setPendingAvatar({ kind: "set", uri: previewUri }); // henüz yüklenmedi, Kaydet'i bekliyor
     setPreviewUri(null);
-    setAvatarBusy(true);
-    try {
-      const { avatarUrl: url } = await uploadAvatar(uri);
-      setAvatarUrl(url);
-    } catch (e) {
-      Alert.alert("Fotoğraf yüklenemedi", (e as Error).message);
-    } finally {
-      setAvatarBusy(false);
-    }
   }
 
-  async function deleteAvatar() {
-    setAvatarBusy(true);
-    try {
-      await removeAvatar();
-      setAvatarUrl(null);
-    } catch (e) {
-      Alert.alert("Kaldırılamadı", (e as Error).message);
-    } finally {
-      setAvatarBusy(false);
-    }
+  function deleteAvatar() {
+    // Kayıtlı bir fotoğraf varsa kaldırılmak üzere işaretle; sadece seçilmiş olan varsa onu geri al
+    setPendingAvatar(avatarUrl ? { kind: "remove" } : null);
   }
 
   async function save() {
     if (!initial) return;
     setSaving(true);
     try {
+      if (pendingAvatar?.kind === "set") await uploadAvatar(pendingAvatar.uri);
+      if (pendingAvatar?.kind === "remove") await removeAvatar();
       if (name.trim() !== initial.name) await updateDisplayName(name);
       if (bio.trim() !== initial.bio) await updateBio(bio);
       router.back();
@@ -94,24 +86,25 @@ export default function ProfileEdit() {
       <Stack.Screen options={{ title: "Profili düzenle" }} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.avatarBlock}>
-          <Pressable onPress={pickAvatar} disabled={avatarBusy} accessibilityLabel="Profil fotoğrafını değiştir">
-            <Avatar name={name || "?"} uri={avatarUrl} size={96} />
-            {avatarBusy && (
+          <Pressable onPress={pickAvatar} disabled={saving} accessibilityLabel="Profil fotoğrafını değiştir">
+            <Avatar name={name || "?"} uri={shownAvatar} size={96} />
+            {saving && pendingAvatar && (
               <View style={styles.avatarBusy}>
                 <ActivityIndicator color="#fff" />
               </View>
             )}
           </Pressable>
           <View style={styles.avatarActions}>
-            <Pressable onPress={pickAvatar} disabled={avatarBusy} hitSlop={8}>
-              <Text style={[styles.link, { color: colors.text }]}>{avatarUrl ? "Fotoğrafı değiştir" : "Fotoğraf ekle"}</Text>
+            <Pressable onPress={pickAvatar} disabled={saving} hitSlop={8}>
+              <Text style={[styles.link, { color: colors.text }]}>{shownAvatar ? "Fotoğrafı değiştir" : "Fotoğraf ekle"}</Text>
             </Pressable>
-            {avatarUrl && (
-              <Pressable onPress={deleteAvatar} disabled={avatarBusy} hitSlop={8}>
+            {shownAvatar && (
+              <Pressable onPress={deleteAvatar} disabled={saving} hitSlop={8}>
                 <Text style={[styles.link, { color: colors.muted }]}>Kaldır</Text>
               </Pressable>
             )}
           </View>
+          {pendingAvatar && <Muted>Fotoğraf "Kaydet"e basınca güncellenecek.</Muted>}
         </View>
 
         <Text style={[styles.label, { color: colors.text }]}>Görünen ad</Text>
