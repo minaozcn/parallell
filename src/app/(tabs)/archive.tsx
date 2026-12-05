@@ -3,8 +3,10 @@ import { FlatList, Image, Pressable, StyleSheet, Text, View } from "react-native
 import { router, useFocusEffect } from "expo-router";
 import { useColors } from "@/hooks/use-colors";
 import { Screen, Muted } from "@/components/screen";
+import { ScreenHeader } from "@/components/screen-header";
 import { RevealedCapsule, fetchRevealedCapsules } from "@/api/capsules";
 import { formatDate } from "@/utils/format";
+import { space, radius } from "@/constants/tokens";
 
 export default function Archive() {
   const colors = useColors();
@@ -31,13 +33,13 @@ export default function Archive() {
 
   return (
     <Screen>
+      <ScreenHeader title="Archive" />
       <FlatList
         contentContainerStyle={styles.content}
         data={capsules ?? []}
         keyExtractor={(c) => String(c.id)}
         refreshing={refreshing}
         onRefresh={refresh}
-        ListHeaderComponent={<Text style={[styles.title, { color: colors.text }]}>Archive</Text>}
         ListEmptyComponent={
           <Muted>{error ? `Yüklenemedi: ${error}` : capsules ? "Henüz açılmış bir kapsül yok." : "Yükleniyor..."}</Muted>
         }
@@ -61,10 +63,9 @@ export default function Archive() {
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: 20, paddingBottom: 32, gap: 12 },
-  title: { marginTop: 16, marginBottom: 4, fontSize: 24, fontWeight: "600" },
-  row: { flexDirection: "row", alignItems: "center", gap: 12, padding: 10, borderRadius: 16 },
-  thumb: { width: 64, height: 64, borderRadius: 12 },
-  rowText: { flex: 1, gap: 4 },
+  content: { paddingHorizontal: space.lg, paddingBottom: space.xxl, gap: space.sm },
+  row: { flexDirection: "row", alignItems: "center", gap: space.sm, padding: space.sm, borderRadius: radius.md },
+  thumb: { width: 64, height: 64, borderRadius: radius.md },
+  rowText: { flex: 1, gap: space.xxs },
   prompt: { fontSize: 16, fontWeight: "500" },
 });

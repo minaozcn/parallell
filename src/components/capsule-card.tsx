@@ -2,6 +2,7 @@ import { ActivityIndicator, Text, View, StyleSheet, Image, Pressable } from "rea
 import { useColors } from "@/hooks/use-colors";
 import { useNow } from "@/hooks/use-now";
 import { formatCountdown } from "@/utils/format";
+import { space, radius } from "@/constants/tokens";
 
 export type ContributionStatus = "idle" | "uploading" | "failed" | "submitted";
 
@@ -88,15 +89,15 @@ export function CapsuleCard(p: Props) {
 }
 
 const styles = StyleSheet.create({
-  card: { marginTop: 16, borderRadius: 20, overflow: "hidden" },
+  card: { marginTop: space.md, borderRadius: radius.lg, overflow: "hidden" },
   image: { width: "100%", height: 220 },
-  body: { padding: 16, gap: 8 },
+  body: { padding: space.md, gap: space.xs },
   prompt: { fontSize: 22, fontWeight: "600" },
   meta: { fontSize: 14 },
   countdown: { fontSize: 15, fontWeight: "500", fontVariant: ["tabular-nums"] },
-  status: { marginTop: 8, fontSize: 14 },
-  row: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8 },
-  button: { marginTop: 8, paddingVertical: 14, borderRadius: 14, alignItems: "center" },
+  status: { marginTop: space.xs, fontSize: 14 },
+  row: { flexDirection: "row", alignItems: "center", gap: space.xs, marginTop: space.xs },
+  button: { marginTop: space.xs, paddingVertical: space.md, borderRadius: radius.md, alignItems: "center" },
   pressed: { opacity: 0.7 },
   buttonText: { fontSize: 16, fontWeight: "600" },
 });

@@ -4,6 +4,7 @@ import { router, useFocusEffect } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import { usePalette } from "@/hooks/app-theme";
 import { Screen, Muted } from "@/components/screen";
+import { Points } from "@/components/points";
 import { CapsuleCard, ContributionStatus } from "@/components/capsule-card";
 import { PastCapsuleCard } from "@/components/past-capsule-card";
 import { CurrentCapsule, RevealedCapsule, fetchCurrentCapsule, fetchRevealedCapsules, submitContribution, deleteContribution } from "@/api/capsules";
@@ -12,6 +13,7 @@ import { AchievementCelebration } from "@/components/achievement-celebration";
 import { formatDate, formatTime } from "@/utils/format";
 import { getApproxLocation } from "@/utils/location";
 import { ensurePermission, getPrefs, savePrefs, syncCapsuleNotifications } from "@/utils/notifications";
+import { space } from "@/constants/tokens";
 
 export default function Home() {
   const { colors, isDark } = usePalette();
@@ -123,7 +125,7 @@ export default function Home() {
   function confirmDelete() {
     const contribution = capsule?.myContribution;
     if (!contribution) return;
-    Alert.alert("Katkını sil", "Kazandığın puanlar da geri alınacak. Kapsül açılana kadar yeniden katılabilirsin.", [
+    Alert.alert("Katkını sil", "Kazandığın elmaslar da geri alınacak. Kapsül açılana kadar yeniden katılabilirsin.", [
       { text: "Vazgeç", style: "cancel" },
       {
         text: "Sil",
@@ -150,7 +152,7 @@ export default function Home() {
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
           <Image source={logo} style={styles.logo} resizeMode="contain" />
-          <Text style={[styles.points, { color: colors.text }]}>✦ {points ?? "—"}</Text>
+          <Points value={points} />
         </View>
 
         {loadError && !capsule ? (
@@ -202,10 +204,9 @@ export default function Home() {
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: 20, paddingBottom: 32 },
-  header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 12 },
+  content: { paddingHorizontal: space.lg, paddingBottom: space.xxl },
+  header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: space.sm },
   logo: { width: 120, height: 62 },
-  points: { fontSize: 16 },
-  sectionTitle: { marginTop: 32, marginBottom: 12, fontSize: 18, fontWeight: "600" },
-  pastList: { gap: 12 },
+  sectionTitle: { marginTop: space.xxl, marginBottom: space.sm, fontSize: 18, fontWeight: "600" },
+  pastList: { gap: space.sm },
 });

@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useColors } from "@/hooks/use-colors";
 import type { Achievement } from "@/api/account";
+import { space, radius } from "@/constants/tokens";
 
 type Props = {
   achievements: Achievement[];
@@ -41,8 +42,8 @@ export function AchievementGrid({ achievements, onToggle }: Props) {
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  tile: { width: "31%", flexGrow: 1, padding: 12, borderRadius: 16, gap: 4, borderWidth: 2, borderColor: "transparent" },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
+  tile: { width: "31%", flexGrow: 1, padding: space.sm, borderRadius: radius.md, gap: space.xxs, borderWidth: 2, borderColor: "transparent" },
   name: { fontSize: 13, fontWeight: "600" },
   desc: { fontSize: 11 },
 });

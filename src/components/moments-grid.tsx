@@ -2,6 +2,7 @@ import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { useColors } from "@/hooks/use-colors";
 import type { MyMoment } from "@/api/capsules";
 import { formatDate } from "@/utils/format";
+import { space, radius } from "@/constants/tokens";
 
 type Props = {
   moments: MyMoment[];
@@ -35,9 +36,9 @@ export function MomentsGrid({ moments, onOpen }: Props) {
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: space.xs },
   tile: { width: "32%", aspectRatio: 1 },
-  image: { width: "100%", height: "100%", borderRadius: 12 },
+  image: { width: "100%", height: "100%", borderRadius: radius.md },
   overlay: {
     position: "absolute",
     left: 6,

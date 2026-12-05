@@ -1,16 +1,20 @@
 import { useCallback, useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { ShopPreview } from "@/components/shop-preview";
+import { ScreenHeader } from "@/components/screen-header";
+import { Segmented } from "@/components/segmented";
+import { Points } from "@/components/points";
 import { useFocusEffect } from "expo-router";
 import { useColors } from "@/hooks/use-colors";
 import { Screen, Muted } from "@/components/screen";
 import { ShopItem, equipItem, fetchMe, fetchShopItems, purchaseItem } from "@/api/account";
 import { useAppTheme } from "@/hooks/app-theme";
+import { space, radius } from "@/constants/tokens";
 
 type Tab = "border" | "frame" | "theme";
 const TABS: { key: Tab; label: string }[] = [
   { key: "border", label: "Kenarlıklar" },
-  { key: "frame", label: "Profil çerçeveleri" },
+  { key: "frame", label: "Çerçeveler" },
   { key: "theme", label: "Temalar" },
 ];
 
@@ -47,7 +51,7 @@ export default function Rewards() {
   }
 
   function buy(item: ShopItem) {
-    Alert.alert(item.name, item.price === 0 ? "Bu eşya şu an ücretsiz." : `${item.price} puan harcanacak.`, [
+    Alert.alert(item.name, item.price === 0 ? "Bu eşya şu an ücretsiz." : `${item.price} elmas harcanacak.`, [
       { text: "Vazgeç", style: "cancel" },
       {
         text: "Satın al",
@@ -68,26 +72,15 @@ export default function Rewards() {
 
   return (
     <Screen>
+      <ScreenHeader title="Rewards" />
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={[styles.title, { color: colors.text }]}>Rewards</Text>
         <View style={[styles.balance, { backgroundColor: colors.card }]}>
-          <Text style={{ color: colors.muted }}>Puan bakiyen</Text>
-          <Text style={[styles.balanceValue, { color: colors.text }]}>✦ {points ?? "—"}</Text>
+          <Text style={{ color: colors.muted }}>Elmas bakiyen</Text>
+          <Points value={points} size={30} />
         </View>
         {error && <Muted>Yüklenemedi: {error}</Muted>}
 
-        {/* Mağaza sekmeleri */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabs}>
-          {TABS.map((t) => (
-            <Pressable
-              key={t.key}
-              onPress={() => setTab(t.key)}
-              style={[styles.tab, { backgroundColor: tab === t.key ? colors.buttonBackground : colors.card }]}
-            >
-              <Text style={{ color: tab === t.key ? colors.buttonText : colors.muted, fontWeight: "600" }}>{t.label}</Text>
-            </Pressable>
-          ))}
-        </ScrollView>
+        <Segmented options={TABS} value={tab} onChange={setTab} />
 
         <View style={styles.grid}>
           {visible.map((item) => {
@@ -115,7 +108,7 @@ export default function Rewards() {
                     style={[styles.action, { backgroundColor: colors.buttonBackground }, !affordable && { opacity: 0.4 }]}
                   >
                     <Text style={{ color: colors.buttonText, fontWeight: "600" }}>
-                      {item.price === 0 ? "Ücretsiz al" : `✦ ${item.price}`}
+                      {item.price === 0 ? "Ücretsiz al" : `${item.price} elmas`}
                     </Text>
                   </Pressable>
                 )}
@@ -129,14 +122,10 @@ export default function Rewards() {
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: 20, paddingBottom: 32, gap: 10 },
-  title: { marginTop: 16, fontSize: 24, fontWeight: "600" },
-  balance: { padding: 20, borderRadius: 20, gap: 4 },
-  balanceValue: { fontSize: 32, fontWeight: "600" },
-  tabs: { gap: 8, paddingVertical: 4 },
-  tab: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 12 },
-  grid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
-  tile: { padding: 8, borderRadius: 18, gap: 8, alignItems: "center" },
+  content: { paddingHorizontal: space.lg, paddingBottom: space.xxl, gap: space.sm },
+  balance: { padding: space.lg, borderRadius: radius.lg, gap: space.xxs },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
+  tile: { padding: space.xs, borderRadius: radius.lg, gap: space.xs, alignItems: "center" },
   itemName: { fontSize: 14, fontWeight: "600", alignSelf: "stretch", textAlign: "center" },
-  action: { alignSelf: "stretch", paddingVertical: 9, borderRadius: 12, alignItems: "center" },
+  action: { alignSelf: "stretch", paddingVertical: space.xs, borderRadius: radius.md, alignItems: "center" },
 });

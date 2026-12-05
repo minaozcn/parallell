@@ -6,6 +6,7 @@ import { useColors } from "@/hooks/use-colors";
 import { Muted } from "@/components/screen";
 import { Message, fetchMessages, sendMessage } from "@/api/social";
 import { formatTime } from "@/utils/format";
+import { space, radius } from "@/constants/tokens";
 
 const POLL_MS = 4000; // basit yaklaşım: ekran açıkken 4 saniyede bir yeni mesajları sor
 
@@ -112,11 +113,11 @@ export default function Chat() {
 }
 
 const styles = StyleSheet.create({
-  list: { padding: 16, gap: 8, flexGrow: 1 },
-  empty: { transform: [{ scaleY: -1 }], padding: 20 }, // inverted listede boş mesaj ters dönmesin
-  bubble: { maxWidth: "80%", paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18, gap: 2 },
+  list: { padding: space.md, gap: space.xs, flexGrow: 1 },
+  empty: { transform: [{ scaleY: -1 }], padding: space.lg }, // inverted listede boş mesaj ters dönmesin
+  bubble: { maxWidth: "80%", paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.lg, gap: 2 },
   time: { fontSize: 10, opacity: 0.7, alignSelf: "flex-end" },
-  inputRow: { flexDirection: "row", alignItems: "flex-end", gap: 8, paddingHorizontal: 12, paddingTop: 8, borderTopWidth: 1 },
-  input: { flex: 1, maxHeight: 120, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 20, fontSize: 15 },
+  inputRow: { flexDirection: "row", alignItems: "flex-end", gap: space.xs, paddingHorizontal: space.sm, paddingTop: space.xs, borderTopWidth: 1 },
+  input: { flex: 1, maxHeight: 120, paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.lg, fontSize: 15 },
   send: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
 });

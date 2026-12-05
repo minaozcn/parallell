@@ -1,3 +1,4 @@
+import { File as DeviceFile } from "expo-file-system";
 import { api } from "./client";
 
 export type ItemType = "frame" | "border" | "theme" | "badge";
@@ -16,6 +17,7 @@ export type Me = {
   id: number;
   displayName: string;
   bio: string | null;
+  avatarUrl: string | null;
   points: number;
   items: Omit<ShopItem, "price" | "owned">[];
   equipped: Equipped;
@@ -49,3 +51,11 @@ export const updateBio = (bio: string) =>
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ bio }),
   });
+
+export function uploadAvatar(photoUri: string) {
+  const form = new FormData();
+  form.append("photo", new DeviceFile(photoUri) as unknown as Blob); // SDK 58 fetch: dosya expo-file-system ile
+  return api<{ avatarUrl: string }>("/api/me/avatar", { method: "POST", body: form });
+}
+
+export const removeAvatar = () => api<void>("/api/me/avatar", { method: "DELETE" });

@@ -125,6 +125,7 @@ app.get("/api/me", async (req, res) => {
     id: req.user.id,
     displayName: req.user.display_name,
     bio: req.user.bio,
+    avatarUrl: req.user.avatar_path ? photoUrl(req, req.user.avatar_path) : null,
     points: await getBalance(pool, req.user.id),
     items: items.map((i) => ({ ...i, equipped: Boolean(i.equipped) })),
     equipped: await getEquipped(pool, req.user.id),
@@ -146,6 +147,22 @@ app.patch("/api/me", async (req, res) => {
   }
   await pool.query("UPDATE users SET display_name = ? WHERE id = ?", [name, req.user.id]);
   res.json({ displayName: name });
+});
+
+app.post("/api/me/avatar", upload.single("photo"), async (req, res) => {
+  if (!req.file) throw new HttpError(400, "Fotoğraf gerekli");
+  const old = req.user.avatar_path;
+  await pool.query("UPDATE users SET avatar_path = ? WHERE id = ?", [req.file.filename, req.user.id]);
+  if (old) fs.rmSync(path.join(UPLOAD_DIR, old), { force: true }); // eski fotoğraf yer kaplamasın
+  res.json({ avatarUrl: photoUrl(req, req.file.filename) });
+});
+
+app.delete("/api/me/avatar", async (req, res) => {
+  if (req.user.avatar_path) {
+    await pool.query("UPDATE users SET avatar_path = NULL WHERE id = ?", [req.user.id]);
+    fs.rmSync(path.join(UPLOAD_DIR, req.user.avatar_path), { force: true });
+  }
+  res.status(204).end();
 });
 
 app.get("/api/me/contributions", async (req, res) => {
@@ -375,7 +392,7 @@ app.post("/api/contributions/:id/react", async (req, res) => {
 
 app.get("/api/users/:id/profile", async (req, res) => {
   const userId = Number(req.params.id);
-  const [[user]] = await pool.query("SELECT id, display_name, bio FROM users WHERE id = ?", [userId]);
+  const [[user]] = await pool.query("SELECT id, display_name, bio, avatar_path FROM users WHERE id = ?", [userId]);
   if (!user || (await isBlocked(pool, req.user.id, userId))) throw new HttpError(404, "Profil bulunamadı");
 
   // Sadece açılmış ve gizlenmemiş anlar: kapsül kuralı profilde de geçerli
@@ -395,6 +412,7 @@ app.get("/api/users/:id/profile", async (req, res) => {
     id: user.id,
     displayName: user.display_name,
     bio: user.bio,
+    avatarUrl: user.avatar_path ? photoUrl(req, user.avatar_path) : null,
     badge: findAchievement(equipped.badge),
     frame: equipped.frame,
     isMe: userId === req.user.id,
@@ -443,7 +461,7 @@ app.get("/api/conversations", async (req, res) => {
   const ids = await listConnections(pool, req.user.id);
   if (ids.length === 0) return res.json([]);
   const [rows] = await pool.query(
-    `SELECT u.id, u.display_name,
+    `SELECT u.id, u.display_name, u.avatar_path,
        (SELECT m.body FROM messages m
         WHERE (m.sender_id = u.id AND m.recipient_id = ?) OR (m.sender_id = ? AND m.recipient_id = u.id)
         ORDER BY m.id DESC LIMIT 1) AS last_body,
@@ -459,6 +477,7 @@ app.get("/api/conversations", async (req, res) => {
     rows.map((r) => ({
       userId: r.id,
       displayName: r.display_name,
+      avatarUrl: r.avatar_path ? photoUrl(req, r.avatar_path) : null,
       lastMessage: r.last_body,
       lastAt: r.last_at,
       unread: Number(r.unread),
@@ -588,7 +607,7 @@ app.post("/api/shop/items/:id/purchase", async (req, res) => {
     const [[item]] = await conn.query("SELECT * FROM shop_items WHERE id = ? AND active = 1", [req.params.id]);
     if (!item) throw new HttpError(404, "Ürün bulunamadı");
     const price = shopPrice(item.price);
-    if ((await getBalance(conn, req.user.id)) < price) throw new HttpError(409, "Yetersiz puan");
+    if ((await getBalance(conn, req.user.id)) < price) throw new HttpError(409, "Yeterli elmasın yok");
     try {
       await conn.query("INSERT INTO user_items (user_id, shop_item_id) VALUES (?, ?)", [req.user.id, item.id]);
     } catch (e) {

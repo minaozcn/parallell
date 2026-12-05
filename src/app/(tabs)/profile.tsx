@@ -5,6 +5,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { useColors } from "@/hooks/use-colors";
 import { Screen, Muted } from "@/components/screen";
 import { ProfileHeader } from "@/components/profile-header";
+import { ScreenHeader } from "@/components/screen-header";
+import {MIN_TOUCH, space } from "@/constants/tokens";
 import { Segmented } from "@/components/segmented";
 import { Button } from "@/components/button";
 import { AchievementGrid } from "@/components/achievement-grid";
@@ -51,19 +53,21 @@ export default function Profile() {
 
   return (
     <Screen>
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.topBar}>
-          <Text style={[styles.title, { color: colors.text }]}>Profile</Text>
-          <Pressable onPress={() => router.push("/settings")} hitSlop={12} accessibilityLabel="Ayarlar">
+      <ScreenHeader
+        title="Profile"
+        right={
+          <Pressable onPress={() => router.push("/settings")} style={styles.iconButton} accessibilityLabel="Ayarlar">
             <Ionicons name="settings-outline" size={22} color={colors.text} />
           </Pressable>
-        </View>
-
+        }
+      />
+      <ScrollView contentContainerStyle={styles.content}>
         {error && <Muted>Yüklenemedi: {error}</Muted>}
 
         {me && (
           <ProfileHeader
             displayName={me.displayName}
+            avatarUrl={me.avatarUrl}
             bio={me.bio}
             badge={me.badge}
             frame={me.equipped.frame}
@@ -71,7 +75,7 @@ export default function Profile() {
               { value: me.stats.total, label: "an" },
               { value: me.stats.thisMonth, label: "bu ay" },
               { value: earned, label: "rozet" },
-              { value: me.points, label: "puan" },
+              { value: me.points, label: "elmas" },
             ]}
           >
             <View style={styles.actions}>
@@ -132,9 +136,8 @@ export default function Profile() {
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: 20, paddingBottom: 40, gap: 18 },
-  topBar: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 16 },
-  title: { fontSize: 24, fontWeight: "600" },
-  actions: { flexDirection: "row", gap: 10, alignSelf: "stretch" },
+  content: { paddingHorizontal: space.lg, paddingBottom: space.xxxl, gap: space.lg },
+  iconButton: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: "flex-end", justifyContent: "center" },
+  actions: { flexDirection: "row", gap: space.sm, alignSelf: "stretch" },
   action: { flex: 1 },
 });

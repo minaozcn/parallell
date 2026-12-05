@@ -5,12 +5,14 @@ import { Stack, router, useLocalSearchParams } from "expo-router";
 import { useColors } from "@/hooks/use-colors";
 import { Muted } from "@/components/screen";
 import { PhotoViewer, ViewerPhoto } from "@/components/photo-viewer";
+import { Segmented } from "@/components/segmented";
 import { CapsuleMap } from "@/components/capsule-map";
 import { Gallery, ReportReason, fetchGallery, reactToContribution, reportContribution } from "@/api/capsules";
 import { BORDERS } from "@/constants/cosmetics";
 import { CosmeticFrame, frameThickness } from "@/components/cosmetic-frame";
 import { formatDate } from "@/utils/format";
 import { formatPlace } from "@/utils/location";
+import { space } from "@/constants/tokens";
 
 const PADDING = 20;
 const GAP = 8;
@@ -88,15 +90,6 @@ export default function CapsuleGallery() {
   const contributions = gallery?.contributions ?? [];
   const places = new Set(contributions.map((c) => formatPlace(c.city, c.country)).filter(Boolean)).size;
 
-  const toggle = (value: "grid" | "map", label: string) => (
-    <Pressable
-      onPress={() => setMode(value)}
-      style={[styles.toggle, mode === value && { backgroundColor: colors.buttonBackground }]}
-    >
-      <Text style={{ color: mode === value ? colors.buttonText : colors.muted, fontWeight: "600" }}>{label}</Text>
-    </Pressable>
-  );
-
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <Stack.Screen options={{ title: gallery?.capsule.prompt ?? "" }} />
@@ -108,10 +101,14 @@ export default function CapsuleGallery() {
             {places > 0 ? ` · ${places} farklı yer` : ""}
           </Text>
         )}
-        <View style={[styles.toggles, { backgroundColor: colors.card }]}>
-          {toggle("grid", "Izgara")}
-          {toggle("map", "Harita")}
-        </View>
+        <Segmented
+          options={[
+            { key: "grid", label: "Izgara" },
+            { key: "map", label: "Harita" },
+          ]}
+          value={mode}
+          onChange={setMode}
+        />
       </View>
 
       {mode === "map" && contributions.length > 0 ? (
@@ -131,7 +128,7 @@ export default function CapsuleGallery() {
           renderItem={({ item, index }) => (
             // Açılış animasyonu: fotoğraflar sırayla, aşağıdan yumuşakça belirir
             <Animated.View entering={FadeInDown.delay(Math.min(index, 12) * 80).duration(450)}>
-              <Pressable onPress={() => setViewerIndex(index)} style={{ width: size, gap: 4 }}>
+              <Pressable onPress={() => setViewerIndex(index)} style={{ width: size, gap: space.xxs }}>
                 {(() => {
                   // Kenarlık fotoğrafın dışına eklenir; ızgara bozulmasın diye fotoğrafı o kadar küçült
                   const look = item.borderStyle ? BORDERS[item.borderStyle] : null;
@@ -171,8 +168,6 @@ export default function CapsuleGallery() {
 }
 
 const styles = StyleSheet.create({
-  top: { paddingHorizontal: PADDING, paddingTop: 12, gap: 10 },
-  toggles: { flexDirection: "row", borderRadius: 12, padding: 3, alignSelf: "flex-start" },
-  toggle: { paddingVertical: 6, paddingHorizontal: 16, borderRadius: 10 },
+  top: { paddingHorizontal: PADDING, paddingTop: space.sm, gap: space.sm },
   content: { padding: PADDING, gap: GAP },
 });

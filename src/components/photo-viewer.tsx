@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
   react: {
     width: 48,
     height: 48,
-    borderRadius: 24,
+    borderRadius: 24, // tam daire
     borderWidth: 1.5,
     borderColor: "#fff",
     alignItems: "center",

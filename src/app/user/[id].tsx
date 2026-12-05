@@ -11,6 +11,7 @@ import { ProfileHeader } from "@/components/profile-header";
 import { Button } from "@/components/button";
 import { Profile, UserReportReason, blockUser, fetchProfile, reportUser } from "@/api/social";
 import { formatDate } from "@/utils/format";
+import { space, radius } from "@/constants/tokens";
 
 // "An pasaportu": takipçi ya da beğeni sayısı yok; kişinin açılmış anları, yerleri ve rozetleri var.
 export default function UserProfile() {
@@ -85,6 +86,7 @@ export default function UserProfile() {
           <>
             <ProfileHeader
               displayName={profile.displayName}
+              avatarUrl={profile.avatarUrl}
               bio={profile.bio}
               badge={profile.badge}
               frame={profile.frame}
@@ -141,9 +143,9 @@ export default function UserProfile() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 20, gap: 14, paddingBottom: 40 },
+  content: { padding: space.lg, gap: space.md, paddingBottom: space.xxxl },
   fullWidth: { alignSelf: "stretch" },
-  hint: { alignSelf: "stretch", padding: 14, borderRadius: 14 },
-  section: { marginTop: 10, fontSize: 17, fontWeight: "600" },
-  map: { height: 220, borderRadius: 20, overflow: "hidden" },
+  hint: { alignSelf: "stretch", padding: space.md, borderRadius: radius.md },
+  section: { marginTop: space.sm, fontSize: 17, fontWeight: "600" },
+  map: { height: 220, borderRadius: radius.lg, overflow: "hidden" },
 });

@@ -3,6 +3,7 @@ import { CosmeticFrame, frameThickness } from "@/components/cosmetic-frame";
 import { BORDERS, FRAMES, THEMES } from "@/constants/cosmetics";
 import type { ShopItem } from "@/api/account";
 import type { Palette } from "@/constants/theme";
+import { space, radius } from "@/constants/tokens";
 
 const SAMPLE_PHOTO = "https://picsum.photos/seed/parallell-shop-preview/400/400";
 
@@ -25,7 +26,7 @@ export function ShopPreview({ item, size, colors }: { item: ShopItem; size: numb
     const look = item.style ? FRAMES[item.style] : null;
     const avatar = Math.round(size * 0.42);
     return (
-      <View style={[styles.stage, { width: size, height: size, backgroundColor: colors.background, borderRadius: 14, gap: 8 }]}>
+      <View style={[styles.stage, { width: size, height: size, backgroundColor: colors.background, borderRadius: radius.md, gap: space.xs }]}>
         <CosmeticFrame look={look} radius={avatar} width={3}>
           <View
             style={{
@@ -68,8 +69,8 @@ const styles = StyleSheet.create({
   stage: { alignItems: "center", justifyContent: "center" },
   miniName: { fontSize: 14, fontWeight: "700" },
   line: { height: 5, borderRadius: 3, opacity: 0.5 },
-  themeScreen: { borderRadius: 14, padding: 12, justifyContent: "space-between", alignItems: "stretch" },
+  themeScreen: { borderRadius: radius.md, padding: space.sm, justifyContent: "space-between", alignItems: "stretch" },
   themeTitle: { fontSize: 15, fontWeight: "700" },
-  themeCard: { borderRadius: 10, padding: 10, gap: 6 },
-  themeButton: { borderRadius: 8, paddingVertical: 6, alignItems: "center" },
+  themeCard: { borderRadius: radius.sm, padding: space.sm, gap: space.xs },
+  themeButton: { borderRadius: radius.sm, paddingVertical: space.xs, alignItems: "center" },
 });

@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useColors } from "@/hooks/use-colors";
+import { space } from "@/constants/tokens";
 
 type Props<T extends string> = {
   options: { key: T; label: string }[];
@@ -26,6 +27,6 @@ export function Segmented<T extends string>({ options, value, onChange }: Props<
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignSelf: "stretch", borderBottomWidth: 1 },
-  item: { flex: 1, alignItems: "center", paddingVertical: 12, borderBottomWidth: 2, borderBottomColor: "transparent", marginBottom: -1 },
+  item: { flex: 1, alignItems: "center", paddingVertical: space.sm, borderBottomWidth: 2, borderBottomColor: "transparent", marginBottom: -1 },
   label: { fontSize: 15, fontWeight: "600" },
 });

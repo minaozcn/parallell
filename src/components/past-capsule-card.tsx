@@ -1,5 +1,6 @@
 import { Text, StyleSheet, Image, Pressable } from "react-native";
 import { useColors } from "@/hooks/use-colors";
+import { space, radius } from "@/constants/tokens";
 
 type Props = {
   prompt: string;
@@ -21,8 +22,8 @@ export function PastCapsuleCard({ prompt, date, imageUrl, onPress }: Props) {
 }
 
 const styles = StyleSheet.create({
-  card: { width: 140, gap: 4 },
-  image: { width: 140, height: 140, borderRadius: 16 },
+  card: { width: 140, gap: space.xxs },
+  image: { width: 140, height: 140, borderRadius: radius.md },
   prompt: { fontSize: 14, fontWeight: "500" },
   date: { fontSize: 14 },
 });

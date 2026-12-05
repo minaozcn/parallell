@@ -16,6 +16,7 @@ export type ProfileMoment = {
 export type Profile = {
   id: number;
   displayName: string;
+  avatarUrl: string | null;
   bio: string | null;
   badge: Achievement | null;
   frame: string | null;
@@ -28,6 +29,7 @@ export type Profile = {
 export type Conversation = {
   userId: number;
   displayName: string;
+  avatarUrl: string | null;
   lastMessage: string | null;
   lastAt: string | null;
   unread: number;

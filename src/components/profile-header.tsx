@@ -3,13 +3,16 @@ import { StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useColors } from "@/hooks/use-colors";
 import { CosmeticFrame } from "@/components/cosmetic-frame";
+import { Avatar } from "@/components/avatar";
 import { FRAMES } from "@/constants/cosmetics";
 import type { Achievement } from "@/api/account";
+import { space, radius } from "@/constants/tokens";
 
 type IconName = React.ComponentProps<typeof Ionicons>["name"];
 
 type Props = {
   displayName: string;
+  avatarUrl: string | null;
   bio: string | null;
   badge: Achievement | null;
   frame: string | null; // profil çerçevesi: avatarın etrafında halka olarak çizilir
@@ -20,20 +23,16 @@ type Props = {
 export const AVATAR_SIZE = 88;
 
 // Kendi profilin ve başkalarının profilleri aynı başlığı kullanır: tutarlı görünüm.
-export function ProfileHeader({ displayName, bio, badge, frame, stats, children }: Props) {
+export function ProfileHeader({ displayName, avatarUrl, bio, badge, frame, stats, children }: Props) {
   const colors = useColors();
   const look = frame ? FRAMES[frame] : null;
 
   return (
     <View style={styles.container}>
       <CosmeticFrame look={look} radius={AVATAR_SIZE} width={3}>
-        <View
-          style={[
-            styles.avatar,
-            { backgroundColor: colors.buttonBackground, borderColor: colors.background, borderWidth: look ? 3 : 0 },
-          ]}
-        >
-          <Text style={[styles.initial, { color: colors.buttonText }]}>{displayName.charAt(0).toUpperCase()}</Text>
+        {/* Çerçeve varsa avatar ile halka arasında ince bir boşluk bırak */}
+        <View style={{ padding: look ? 3 : 0, borderRadius: AVATAR_SIZE, backgroundColor: colors.background }}>
+          <Avatar name={displayName} uri={avatarUrl} size={AVATAR_SIZE} />
         </View>
       </CosmeticFrame>
 
@@ -63,15 +62,13 @@ export function ProfileHeader({ displayName, bio, badge, frame, stats, children 
 }
 
 const styles = StyleSheet.create({
-  container: { alignItems: "center", gap: 14 },
-  avatar: { width: AVATAR_SIZE, height: AVATAR_SIZE, borderRadius: AVATAR_SIZE / 2, alignItems: "center", justifyContent: "center" },
-  initial: { fontSize: 34, fontWeight: "600" },
-  nameBlock: { alignItems: "center", gap: 6 },
+  container: { alignItems: "center", gap: space.md },
+  nameBlock: { alignItems: "center", gap: space.xs },
   name: { fontSize: 22, fontWeight: "700" },
-  badge: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 10 },
+  badge: { flexDirection: "row", alignItems: "center", gap: space.xxs, paddingHorizontal: space.sm, paddingVertical: space.xxs, borderRadius: radius.sm },
   badgeText: { fontSize: 12, fontWeight: "600" },
-  bio: { fontSize: 14, textAlign: "center", lineHeight: 20, paddingHorizontal: 16 },
-  stats: { flexDirection: "row", alignSelf: "stretch", borderRadius: 16, paddingVertical: 12 },
+  bio: { fontSize: 14, textAlign: "center", lineHeight: 20, paddingHorizontal: space.md },
+  stats: { flexDirection: "row", alignSelf: "stretch", borderRadius: radius.md, paddingVertical: space.sm },
   stat: { flex: 1, alignItems: "center", gap: 2 },
   statValue: { fontSize: 18, fontWeight: "700" },
   statLabel: { fontSize: 12 },

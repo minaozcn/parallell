@@ -1,5 +1,6 @@
 import { Pressable, StyleProp, StyleSheet, Text, ViewStyle } from "react-native";
 import { useColors } from "@/hooks/use-colors";
+import { space, radius } from "@/constants/tokens";
 
 type Props = {
   label: string;
@@ -30,6 +31,6 @@ export function Button({ label, onPress, variant = "primary", disabled, style }:
 }
 
 const styles = StyleSheet.create({
-  button: { paddingVertical: 12, paddingHorizontal: 16, borderRadius: 12, alignItems: "center", justifyContent: "center" },
+  button: { paddingVertical: space.sm, paddingHorizontal: space.md, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
   label: { fontSize: 15, fontWeight: "600" },
 });

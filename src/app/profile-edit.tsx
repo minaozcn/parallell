@@ -1,18 +1,26 @@
 import { useEffect, useState } from "react";
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput } from "react-native";
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import * as ImagePicker from "expo-image-picker";
 import { Stack, router } from "expo-router";
 import { useColors } from "@/hooks/use-colors";
 import { Button } from "@/components/button";
 import { Muted } from "@/components/screen";
-import { fetchMe, updateBio, updateDisplayName } from "@/api/account";
+import { fetchMe, removeAvatar, updateBio, updateDisplayName, uploadAvatar } from "@/api/account";
+import { Avatar } from "@/components/avatar";
+import { space, radius } from "@/constants/tokens";
 
-// Ad ve "hakkında" yazısı tek ekranda, tek "Kaydet" ile düzenlenir.
+// Profil fotoğrafı, ad ve "hakkında" yazısı tek ekranda.
+// Fotoğraf seçilir seçilmez yüklenir; ad ve yazı "Kaydet" ile kaydedilir.
 export default function ProfileEdit() {
   const colors = useColors();
   const [initial, setInitial] = useState<{ name: string; bio: string } | null>(null);
   const [name, setName] = useState("");
   const [bio, setBio] = useState("");
   const [saving, setSaving] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  // Kırpılan fotoğraf yüklenmeden önce dairesel önizlemede gösterilir
+  const [previewUri, setPreviewUri] = useState<string | null>(null);
 
   useEffect(() => {
     fetchMe()
@@ -20,11 +28,50 @@ export default function ProfileEdit() {
         setInitial({ name: m.displayName, bio: m.bio ?? "" });
         setName(m.displayName);
         setBio(m.bio ?? "");
+        setAvatarUrl(m.avatarUrl);
       })
       .catch((e) => Alert.alert("Yüklenemedi", e.message));
   }, []);
 
   const changed = initial !== null && (name.trim() !== initial.name || bio.trim() !== initial.bio);
+
+  async function pickAvatar() {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      allowsEditing: true,
+      aspect: [1, 1], // avatar kare kırpılır, daire içinde gösterilir
+      quality: 0.7,
+    });
+    if (result.canceled) return;
+    setPreviewUri(result.assets[0].uri); // önce önizleme: kullanıcı daire içinde nasıl duracağını görsün
+  }
+
+  async function confirmAvatar() {
+    if (!previewUri) return;
+    const uri = previewUri;
+    setPreviewUri(null);
+    setAvatarBusy(true);
+    try {
+      const { avatarUrl: url } = await uploadAvatar(uri);
+      setAvatarUrl(url);
+    } catch (e) {
+      Alert.alert("Fotoğraf yüklenemedi", (e as Error).message);
+    } finally {
+      setAvatarBusy(false);
+    }
+  }
+
+  async function deleteAvatar() {
+    setAvatarBusy(true);
+    try {
+      await removeAvatar();
+      setAvatarUrl(null);
+    } catch (e) {
+      Alert.alert("Kaldırılamadı", (e as Error).message);
+    } finally {
+      setAvatarBusy(false);
+    }
+  }
 
   async function save() {
     if (!initial) return;
@@ -46,6 +93,27 @@ export default function ProfileEdit() {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.background }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <Stack.Screen options={{ title: "Profili düzenle" }} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <View style={styles.avatarBlock}>
+          <Pressable onPress={pickAvatar} disabled={avatarBusy} accessibilityLabel="Profil fotoğrafını değiştir">
+            <Avatar name={name || "?"} uri={avatarUrl} size={96} />
+            {avatarBusy && (
+              <View style={styles.avatarBusy}>
+                <ActivityIndicator color="#fff" />
+              </View>
+            )}
+          </Pressable>
+          <View style={styles.avatarActions}>
+            <Pressable onPress={pickAvatar} disabled={avatarBusy} hitSlop={8}>
+              <Text style={[styles.link, { color: colors.text }]}>{avatarUrl ? "Fotoğrafı değiştir" : "Fotoğraf ekle"}</Text>
+            </Pressable>
+            {avatarUrl && (
+              <Pressable onPress={deleteAvatar} disabled={avatarBusy} hitSlop={8}>
+                <Text style={[styles.link, { color: colors.muted }]}>Kaldır</Text>
+              </Pressable>
+            )}
+          </View>
+        </View>
+
         <Text style={[styles.label, { color: colors.text }]}>Görünen ad</Text>
         <TextInput value={name} onChangeText={setName} maxLength={24} autoCorrect={false} style={input} />
         <Muted>2-24 karakter: harf, rakam, boşluk ve . _ -</Muted>
@@ -62,6 +130,32 @@ export default function ProfileEdit() {
         />
         <Text style={[styles.counter, { color: colors.muted }]}>{bio.length}/160</Text>
 
+        <Modal visible={previewUri !== null} transparent animationType="fade" onRequestClose={() => setPreviewUri(null)}>
+          <View style={styles.previewBackdrop}>
+            <View style={[styles.previewCard, { backgroundColor: colors.background }]}>
+              <Text style={[styles.previewTitle, { color: colors.text }]}>Profilinde böyle görünecek</Text>
+              <Avatar name={name || "?"} uri={previewUri} size={160} />
+              <View style={styles.previewSmall}>
+                <Avatar name={name || "?"} uri={previewUri} size={44} />
+                <Text style={{ color: colors.muted, fontSize: 13 }}>Mesajlarda bu boyutta</Text>
+              </View>
+              <Button label="Kullan" onPress={confirmAvatar} style={styles.previewButton} />
+              <Button
+                label="Başka fotoğraf seç"
+                variant="secondary"
+                onPress={() => {
+                  setPreviewUri(null);
+                  pickAvatar();
+                }}
+                style={styles.previewButton}
+              />
+              <Pressable onPress={() => setPreviewUri(null)} hitSlop={8}>
+                <Text style={{ color: colors.muted, fontWeight: "600" }}>Vazgeç</Text>
+              </Pressable>
+            </View>
+          </View>
+        </Modal>
+
         <Button label={saving ? "Kaydediliyor..." : "Kaydet"} onPress={save} disabled={!changed || saving} style={styles.save} />
       </ScrollView>
     </KeyboardAvoidingView>
@@ -69,10 +163,19 @@ export default function ProfileEdit() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 20, gap: 8 },
-  label: { fontSize: 15, fontWeight: "600", marginTop: 12 },
-  input: { paddingHorizontal: 14, paddingVertical: 12, borderRadius: 14, fontSize: 16 },
+  avatarBlock: { alignItems: "center", gap: space.sm, marginBottom: space.xs },
+  avatarBusy: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: 48, backgroundColor: "rgba(0,0,0,0.35)", alignItems: "center", justifyContent: "center" },
+  avatarActions: { flexDirection: "row", gap: space.lg },
+  link: { fontSize: 15, fontWeight: "600" },
+  previewBackdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.5)", justifyContent: "center", padding: space.xl },
+  previewCard: { borderRadius: radius.lg, padding: space.xl, alignItems: "center", gap: space.md },
+  previewTitle: { fontSize: 18, fontWeight: "600" },
+  previewSmall: { flexDirection: "row", alignItems: "center", gap: space.xs },
+  previewButton: { alignSelf: "stretch" },
+  content: { padding: space.lg, gap: space.xs },
+  label: { fontSize: 15, fontWeight: "600", marginTop: space.sm },
+  input: { paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.md, fontSize: 16 },
   bio: { minHeight: 96, textAlignVertical: "top" },
   counter: { fontSize: 12, alignSelf: "flex-end" },
-  save: { marginTop: 20 },
+  save: { marginTop: space.lg },
 });

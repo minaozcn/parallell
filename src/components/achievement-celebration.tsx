@@ -3,6 +3,7 @@ import Animated, { Easing, FadeIn, FadeInUp, ZoomIn } from "react-native-reanima
 import { Ionicons } from "@expo/vector-icons";
 import { useColors } from "@/hooks/use-colors";
 import type { Achievement } from "@/api/account";
+import { space, radius } from "@/constants/tokens";
 
 type Props = {
   queue: Achievement[]; // gösterilecek rozetler; ilki ekranda
@@ -60,14 +61,14 @@ export function AchievementCelebration({ queue, total, onNext }: Props) {
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.45)", justifyContent: "center", padding: 32 },
-  card: { borderRadius: 28, padding: 28, alignItems: "center", gap: 10 },
-  iconCircle: { width: 112, height: 112, borderRadius: 56, alignItems: "center", justifyContent: "center", marginBottom: 8 },
+  backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.45)", justifyContent: "center", padding: space.xxl },
+  card: { borderRadius: radius.lg, padding: space.xxl, alignItems: "center", gap: space.sm },
+  iconCircle: { width: 112, height: 112, borderRadius: 56, alignItems: "center", justifyContent: "center", marginBottom: space.xs },
   congrats: { fontSize: 15, fontWeight: "500", letterSpacing: 1 },
   title: { fontSize: 22, textAlign: "center" },
   bold: { fontWeight: "700" },
   desc: { fontSize: 14, textAlign: "center" },
-  button: { marginTop: 12, alignSelf: "stretch", paddingVertical: 14, borderRadius: 14, alignItems: "center" },
+  button: { marginTop: space.sm, alignSelf: "stretch", paddingVertical: space.md, borderRadius: radius.md, alignItems: "center" },
   buttonText: { fontSize: 16, fontWeight: "600" },
   counter: { fontSize: 12, marginTop: 2 },
 });

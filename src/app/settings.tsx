@@ -4,6 +4,7 @@ import { Stack } from "expo-router";
 import { useColors } from "@/hooks/use-colors";
 import { fetchCurrentCapsule } from "@/api/capsules";
 import { NotificationPrefs, ensurePermission, getPrefs, savePrefs, syncCapsuleNotifications } from "@/utils/notifications";
+import { space, radius } from "@/constants/tokens";
 
 export default function Settings() {
   const colors = useColors();
@@ -55,8 +56,8 @@ export default function Settings() {
 
       <Text style={[styles.group, { color: colors.muted }]}>HESAP</Text>
       <View style={[styles.card, { backgroundColor: colors.card }]}>
-        <Text style={[styles.rowHint, { color: colors.muted, padding: 16 }]}>
-          Hesabın bu cihaza bağlı anonim bir kimlik. Uygulamayı silersen puanların, rozetlerin ve sohbetlerin kaybolur.
+        <Text style={[styles.rowHint, { color: colors.muted, padding: space.md }]}>
+          Hesabın bu cihaza bağlı anonim bir kimlik. Uygulamayı silersen elmasların, rozetlerin ve sohbetlerin kaybolur.
         </Text>
       </View>
     </ScrollView>
@@ -64,12 +65,12 @@ export default function Settings() {
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 20, gap: 8 },
-  group: { fontSize: 12, fontWeight: "600", letterSpacing: 0.8, marginTop: 16, marginLeft: 4 },
-  card: { borderRadius: 16, overflow: "hidden" },
-  row: { flexDirection: "row", alignItems: "center", padding: 16, gap: 12 },
+  content: { padding: space.lg, gap: space.xs },
+  group: { fontSize: 12, fontWeight: "600", letterSpacing: 0.8, marginTop: space.md, marginLeft: space.xxs },
+  card: { borderRadius: radius.md, overflow: "hidden" },
+  row: { flexDirection: "row", alignItems: "center", padding: space.md, gap: space.sm },
   rowText: { flex: 1, gap: 2 },
   rowLabel: { fontSize: 15, fontWeight: "500" },
   rowHint: { fontSize: 13, lineHeight: 18 },
-  divider: { height: 1, marginLeft: 16 },
+  divider: { height: 1, marginLeft: space.md },
 });
