@@ -12,6 +12,7 @@ import { Button } from "@/components/button";
 import { Profile, UserReportReason, blockUser, fetchProfile, reportUser } from "@/api/social";
 import { formatDate } from "@/utils/format";
 import { space, radius } from "@/constants/tokens";
+import { t } from "@/i18n";
 
 // "An pasaportu": takipçi ya da beğeni sayısı yok; kişinin açılmış anları, yerleri ve rozetleri var.
 export default function UserProfile() {
@@ -33,35 +34,35 @@ export default function UserProfile() {
     if (!profile) return;
     const report = (reason: UserReportReason) =>
       reportUser(profile.id, reason)
-        .then(() => Alert.alert("Teşekkürler", "Bildirimin alındı."))
-        .catch((e) => Alert.alert("Bildirilemedi", e.message));
+        .then(() => Alert.alert(t("common.thanks"), t("user.reportReceived")))
+        .catch((e) => Alert.alert(t("common.reportFailed"), e.message));
 
     Alert.alert(profile.displayName, undefined, [
       {
-        text: "Bildir",
+        text: t("common.report"),
         onPress: () =>
-          Alert.alert("Kullanıcıyı bildir", "Neden?", [
-            { text: "Taciz / rahatsız edici", onPress: () => report("harassment") },
+          Alert.alert(t("user.reportUser"), t("user.why"), [
+            { text: t("user.reasonHarassment"), onPress: () => report("harassment") },
             { text: "Spam", onPress: () => report("spam") },
-            { text: "Uygunsuz içerik", onPress: () => report("inappropriate") },
-            { text: "Diğer", onPress: () => report("other") },
-            { text: "Vazgeç", style: "cancel" },
+            { text: t("common.reasonInappropriate"), onPress: () => report("inappropriate") },
+            { text: t("common.reasonOther"), onPress: () => report("other") },
+            { text: t("common.cancel"), style: "cancel" },
           ]),
       },
       {
-        text: "Engelle",
+        text: t("user.block"),
         style: "destructive",
         onPress: () =>
-          Alert.alert("Engellensin mi?", "Birbirinizin anlarını göremez ve mesajlaşamazsınız.", [
-            { text: "Vazgeç", style: "cancel" },
+          Alert.alert(t("user.blockTitle"), t("user.blockBody"), [
+            { text: t("common.cancel"), style: "cancel" },
             {
-              text: "Engelle",
+              text: t("user.block"),
               style: "destructive",
-              onPress: () => blockUser(profile.id).then(() => router.back()).catch((e) => Alert.alert("Olmadı", e.message)),
+              onPress: () => blockUser(profile.id).then(() => router.back()).catch((e) => Alert.alert(t("common.oops"), e.message)),
             },
           ]),
       },
-      { text: "Vazgeç", style: "cancel" },
+      { text: t("common.cancel"), style: "cancel" },
     ]);
   }
 
@@ -81,7 +82,7 @@ export default function UserProfile() {
         }}
       />
       <ScrollView contentContainerStyle={styles.content}>
-        {error && <Muted>Yüklenemedi: {error}</Muted>}
+        {error && <Muted>{t("common.loadFailed", { error })}</Muted>}
         {profile && (
           <>
             <ProfileHeader
@@ -91,16 +92,16 @@ export default function UserProfile() {
               badge={profile.badge}
               frame={profile.frame}
               stats={[
-                { value: profile.stats.moments, label: "an" },
-                { value: profile.stats.cities, label: "şehir" },
-                { value: profile.stats.countries, label: "ülke" },
-                { value: profile.stats.achievements, label: "rozet" },
+                { value: profile.stats.moments, label: t("profile.statMoments") },
+                { value: profile.stats.cities, label: t("profile.statCities") },
+                { value: profile.stats.countries, label: t("profile.statCountries") },
+                { value: profile.stats.achievements, label: t("profile.statBadges") },
               ]}
             >
               {!profile.isMe &&
                 (profile.connected ? (
                   <Button
-                    label="Mesaj gönder"
+                    label={t("common.sendMessage")}
                     onPress={() =>
                       router.push({ pathname: "/chat/[id]", params: { id: String(profile.id), name: profile.displayName } })
                     }
@@ -109,7 +110,7 @@ export default function UserProfile() {
                 ) : (
                   <View style={[styles.hint, { backgroundColor: colors.card }]}>
                     <Text style={{ color: colors.muted, textAlign: "center", fontSize: 13, lineHeight: 18 }}>
-                      Aynı kapsülde birbirinizin anına ✦ verdiğinizde paralel bağlantı kurulur ve mesajlaşabilirsiniz.
+                      {t("user.connectHint")}
                     </Text>
                   </View>
                 ))}
@@ -117,14 +118,14 @@ export default function UserProfile() {
 
             {located.length > 0 && (
               <>
-                <Text style={[styles.section, { color: colors.text }]}>Anların geçtiği yerler</Text>
+                <Text style={[styles.section, { color: colors.text }]}>{t("user.places")}</Text>
                 <View style={styles.map}>
                   <CapsuleMap contributions={located} onSelect={(i) => setViewerIndex(profile.moments.indexOf(located[i]))} />
                 </View>
               </>
             )}
 
-            <Text style={[styles.section, { color: colors.text }]}>Anlar</Text>
+            <Text style={[styles.section, { color: colors.text }]}>{t("user.moments")}</Text>
             <MomentsGrid
               moments={profile.moments.map((m) => ({ ...m, revealed: true, hidden: false, reactionCount: 0 }))}
               onOpen={setViewerIndex}

@@ -6,7 +6,8 @@ import path from "node:path";
 import { pool, withTransaction } from "./db.js";
 import { ensureUpcomingCapsule, isRevealed, photoUrl, countParticipants } from "./capsules.js";
 import { getBalance, awardForContribution, revokeForContribution } from "./points.js";
-import { ACHIEVEMENTS, awardAchievements, revokeAchievements, findAchievement } from "./achievements.js";
+import { ACHIEVEMENTS, awardAchievements, revokeAchievements, findAchievement, localizeAchievement } from "./achievements.js";
+import { reqLang, translateError, localizePrompt } from "./i18n.js";
 import { isBlocked, areConnected, listConnections } from "./social.js";
 
 const app = express();
@@ -129,7 +130,7 @@ app.get("/api/me", async (req, res) => {
     points: await getBalance(pool, req.user.id),
     items: items.map((i) => ({ ...i, equipped: Boolean(i.equipped) })),
     equipped: await getEquipped(pool, req.user.id),
-    badge: findAchievement((await getEquipped(pool, req.user.id)).badge),
+    badge: localizeAchievement(findAchievement((await getEquipped(pool, req.user.id)).badge), reqLang(req)),
     stats: { total: Number(stats.total), thisMonth: Number(stats.thisMonth) },
   });
 });
@@ -181,7 +182,7 @@ app.get("/api/me/contributions", async (req, res) => {
       city: r.city,
       country: r.country,
       capsuleId: r.capsule_id,
-      prompt: r.prompt,
+      prompt: localizePrompt(r.prompt, reqLang(req)),
       opensAt: r.opens_at,
       revealed: isRevealed(r),
       hidden: r.hidden_at !== null,
@@ -211,7 +212,7 @@ app.get("/api/capsules/current", async (req, res) => {
   );
   res.json({
     id: capsule.id,
-    prompt: capsule.prompt,
+    prompt: localizePrompt(capsule.prompt, reqLang(req)),
     imageUrl: capsule.image_url,
     opensAt: capsule.opens_at,
     participantCount: await countParticipants(pool, capsule.id),
@@ -232,7 +233,7 @@ app.get("/api/capsules/revealed", async (req, res) => {
   res.json(
     rows.map((c) => ({
       id: c.id,
-      prompt: c.prompt,
+      prompt: localizePrompt(c.prompt, reqLang(req)),
       opensAt: c.opens_at,
       participantCount: c.participantCount,
       coverUrl: c.coverPath ? photoUrl(req, c.coverPath) : c.image_url,
@@ -261,7 +262,7 @@ app.get("/api/capsules/:id/contributions", async (req, res) => {
     [req.user.id, capsule.id, req.user.id, req.user.id],
   );
   res.json({
-    capsule: { id: capsule.id, prompt: capsule.prompt, opensAt: capsule.opens_at },
+    capsule: { id: capsule.id, prompt: localizePrompt(capsule.prompt, reqLang(req)), opensAt: capsule.opens_at },
     contributions: rows.map((r) => formatContribution(req, r)),
   });
 });
@@ -299,7 +300,7 @@ app.post("/api/capsules/:id/contributions", upload.single("photo"), async (req, 
         rank: before + 1,
         startOfMonth: startOfMonthIstanbul(createdAt),
       });
-      return { id: insert.insertId, pointsAwarded, newAchievements };
+      return { id: insert.insertId, pointsAwarded, newAchievements: newAchievements.map((a) => localizeAchievement(a, reqLang(req))) };
     });
     res.status(201).json({ ...result, photoUrl: photoUrl(req, req.file.filename) });
   } catch (error) {
@@ -338,7 +339,7 @@ app.get("/api/achievements", async (req, res) => {
   const { badge } = await getEquipped(pool, req.user.id);
   res.json(
     ACHIEVEMENTS.map((a) => ({
-      ...a,
+      ...localizeAchievement(a, reqLang(req)),
       earnedAt: earned.get(a.key) ?? null,
       equipped: badge === a.key,
     })),
@@ -413,7 +414,7 @@ app.get("/api/users/:id/profile", async (req, res) => {
     displayName: user.display_name,
     bio: user.bio,
     avatarUrl: user.avatar_path ? photoUrl(req, user.avatar_path) : null,
-    badge: findAchievement(equipped.badge),
+    badge: localizeAchievement(findAchievement(equipped.badge), reqLang(req)),
     frame: equipped.frame,
     isMe: userId === req.user.id,
     connected: await areConnected(pool, req.user.id, userId),
@@ -431,7 +432,7 @@ app.get("/api/users/:id/profile", async (req, res) => {
       lat: m.lat === null ? null : Number(m.lat),
       lng: m.lng === null ? null : Number(m.lng),
       capsuleId: m.capsule_id,
-      prompt: m.prompt,
+      prompt: localizePrompt(m.prompt, reqLang(req)),
       opensAt: m.opens_at,
     })),
   });
@@ -658,10 +659,10 @@ app.post("/api/shop/items/:id/equip", async (req, res) => {
 // --- Hata yakalayıcı: tüm hatalar JSON olarak döner ---
 
 app.use((error, req, res, next) => {
-  if (error instanceof HttpError) return res.status(error.status).json({ error: error.message });
+  if (error instanceof HttpError) return res.status(error.status).json({ error: translateError(error.message, reqLang(req)) });
   if (error instanceof multer.MulterError) return res.status(400).json({ error: error.message });
   console.error(error);
-  res.status(500).json({ error: "Sunucu hatası" });
+  res.status(500).json({ error: translateError("Sunucu hatası", reqLang(req)) });
 });
 
 const PORT = Number(process.env.PORT);

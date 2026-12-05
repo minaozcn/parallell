@@ -4,6 +4,7 @@ import { BORDERS, FRAMES, THEMES } from "@/constants/cosmetics";
 import type { ShopItem } from "@/api/account";
 import type { Palette } from "@/constants/theme";
 import { space, radius } from "@/constants/tokens";
+import { t } from "@/i18n";
 
 const SAMPLE_PHOTO = "https://picsum.photos/seed/parallell-shop-preview/400/400";
 
@@ -40,10 +41,10 @@ export function ShopPreview({ item, size, colors }: { item: ShopItem; size: numb
               justifyContent: "center",
             }}
           >
-            <Text style={{ color: colors.buttonText, fontSize: avatar * 0.38, fontWeight: "600" }}>G</Text>
+            <Text style={{ color: colors.buttonText, fontSize: avatar * 0.38, fontWeight: "600" }}>{t("shop.sampleName").charAt(0).toUpperCase()}</Text>
           </View>
         </CosmeticFrame>
-        <Text style={[styles.miniName, { color: colors.text }]}>gezgin</Text>
+        <Text style={[styles.miniName, { color: colors.text }]}>{t("shop.sampleName")}</Text>
       </View>
     );
   }
@@ -59,7 +60,7 @@ export function ShopPreview({ item, size, colors }: { item: ShopItem; size: numb
         <View style={[styles.line, { backgroundColor: p.muted, width: "50%" }]} />
       </View>
       <View style={[styles.themeButton, { backgroundColor: p.buttonBackground }]}>
-        <Text style={{ color: p.buttonText, fontSize: 11, fontWeight: "700" }}>Katıl</Text>
+        <Text style={{ color: p.buttonText, fontSize: 11, fontWeight: "700" }}>{t("capsule.join")}</Text>
       </View>
     </View>
   );

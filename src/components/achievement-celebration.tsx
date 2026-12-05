@@ -4,6 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useColors } from "@/hooks/use-colors";
 import type { Achievement } from "@/api/account";
 import { space, radius } from "@/constants/tokens";
+import { t } from "@/i18n";
 
 type Props = {
   queue: Achievement[]; // gösterilecek rozetler; ilki ekranda
@@ -37,18 +38,20 @@ export function AchievementCelebration({ queue, total, onNext }: Props) {
               <Ionicons name={current.icon as IconName} size={56} color={colors.buttonText} />
             </Animated.View>
 
-            <Text style={[styles.congrats, { color: colors.muted }]}>Tebrikler!</Text>
+            <Text style={[styles.congrats, { color: colors.muted }]}>{t("celebration.congrats")}</Text>
             <Text style={[styles.title, { color: colors.text }]}>
-              <Text style={styles.bold}>{current.name}</Text> rozetini kazandın
+              {t("celebration.before")}
+              <Text style={styles.bold}>{current.name}</Text>
+              {t("celebration.after")}
             </Text>
-            <Text style={[styles.desc, { color: colors.muted }]}>{current.description}</Text>
+            <Text style={[styles.desc, { color: colors.muted }]}>{current.earnedDescription}</Text>
 
             <Pressable
               onPress={onNext}
               style={({ pressed }) => [styles.button, { backgroundColor: colors.buttonBackground }, pressed && { opacity: 0.7 }]}
             >
               <Text style={[styles.buttonText, { color: colors.buttonText }]}>
-                {queue.length > 1 ? "Sıradaki" : "Harika"}
+                {queue.length > 1 ? t("celebration.next") : t("celebration.done")}
               </Text>
             </Pressable>
 

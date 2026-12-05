@@ -15,6 +15,7 @@ import { PhotoViewer } from "@/components/photo-viewer";
 import { Achievement, Me, fetchAchievements, fetchMe, toggleBadge } from "@/api/account";
 import { MyMoment, fetchMyMoments } from "@/api/capsules";
 import { formatDate } from "@/utils/format";
+import { t } from "@/i18n";
 
 type Tab = "moments" | "achievements";
 
@@ -45,7 +46,7 @@ export default function Profile() {
       await toggleBadge(a.key);
       load();
     } catch (e) {
-      Alert.alert("Değiştirilemedi", (e as Error).message);
+      Alert.alert(t("common.changeFailed"), (e as Error).message);
     }
   }
 
@@ -54,15 +55,15 @@ export default function Profile() {
   return (
     <Screen>
       <ScreenHeader
-        title="Profile"
+        title={t("tabs.profile")}
         right={
-          <Pressable onPress={() => router.push("/settings")} style={styles.iconButton} accessibilityLabel="Ayarlar">
+          <Pressable onPress={() => router.push("/settings")} style={styles.iconButton} accessibilityLabel={t("settings.title")}>
             <Ionicons name="settings-outline" size={22} color={colors.text} />
           </Pressable>
         }
       />
       <ScrollView contentContainerStyle={styles.content}>
-        {error && <Muted>Yüklenemedi: {error}</Muted>}
+        {error && <Muted>{t("common.loadFailed", { error })}</Muted>}
 
         {me && (
           <ProfileHeader
@@ -72,16 +73,16 @@ export default function Profile() {
             badge={me.badge}
             frame={me.equipped.frame}
             stats={[
-              { value: me.stats.total, label: "an" },
-              { value: me.stats.thisMonth, label: "bu ay" },
-              { value: earned, label: "rozet" },
-              { value: me.points, label: "elmas" },
+              { value: me.stats.total, label: t("profile.statMoments") },
+              { value: me.stats.thisMonth, label: t("profile.statThisMonth") },
+              { value: earned, label: t("profile.statBadges") },
+              { value: me.points, label: t("profile.statDiamonds") },
             ]}
           >
             <View style={styles.actions}>
-              <Button label="Profili düzenle" variant="secondary" onPress={() => router.push("/profile-edit")} style={styles.action} />
+              <Button label={t("profile.edit")} variant="secondary" onPress={() => router.push("/profile-edit")} style={styles.action} />
               <Button
-                label="Önizle"
+                label={t("profile.preview")}
                 variant="secondary"
                 onPress={() => router.push({ pathname: "/user/[id]", params: { id: String(me.id) } })}
                 style={styles.action}
@@ -94,8 +95,8 @@ export default function Profile() {
           <>
             <Segmented
               options={[
-                { key: "moments", label: `Anlar · ${moments.length}` },
-                { key: "achievements", label: `Rozetler · ${earned}/${achievements.length}` },
+                { key: "moments", label: t("profile.tabMoments", { n: moments.length }) },
+                { key: "achievements", label: t("profile.tabBadges", { earned, total: achievements.length }) },
               ]}
               value={tab}
               onChange={setTab}
@@ -105,7 +106,7 @@ export default function Profile() {
               <MomentsGrid moments={moments} onOpen={setViewerIndex} />
             ) : (
               <>
-                <Muted>Kazandığın bir rozete dokun: profilinde adının altında görünsün.</Muted>
+                <Muted>{t("profile.badgeHint")}</Muted>
                 <AchievementGrid achievements={achievements} onToggle={onToggleBadge} />
               </>
             )}
@@ -120,12 +121,12 @@ export default function Profile() {
           caption: [
             `${m.prompt} · ${formatDate(m.opensAt)}`,
             m.hidden
-              ? "Bildirimler nedeniyle gizlendi"
+              ? t("profile.hidden")
               : m.revealed
                 ? m.reactionCount > 0
-                  ? `${m.reactionCount} kişi bu anını gördü ✦`
-                  : "Henüz tepki yok"
-                : "Kapsül henüz açılmadı",
+                  ? t("profile.seenBy", { n: m.reactionCount })
+                  : t("profile.noReactions")
+                : t("profile.notOpened"),
           ].join("\n"),
         }))}
         index={viewerIndex}

@@ -8,6 +8,7 @@ import { Muted } from "@/components/screen";
 import { fetchMe, removeAvatar, updateBio, updateDisplayName, uploadAvatar } from "@/api/account";
 import { Avatar } from "@/components/avatar";
 import { space, radius } from "@/constants/tokens";
+import { t } from "@/i18n";
 
 // Profil fotoğrafı, ad ve "hakkında" yazısı tek ekranda.
 // Hiçbir değişiklik "Kaydet"e basılana kadar sunucuya gitmez; çıkarsan değişiklikler kaybolur.
@@ -31,7 +32,7 @@ export default function ProfileEdit() {
         setBio(m.bio ?? "");
         setAvatarUrl(m.avatarUrl);
       })
-      .catch((e) => Alert.alert("Yüklenemedi", e.message));
+      .catch((e) => Alert.alert(t("common.loadFailed", { error: e.message })));
   }, []);
 
   const changed =
@@ -73,7 +74,7 @@ export default function ProfileEdit() {
       if (bio.trim() !== initial.bio) await updateBio(bio);
       router.back();
     } catch (e) {
-      Alert.alert("Kaydedilemedi", (e as Error).message);
+      Alert.alert(t("common.saveFailed"), (e as Error).message);
     } finally {
       setSaving(false);
     }
@@ -83,10 +84,10 @@ export default function ProfileEdit() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.background }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <Stack.Screen options={{ title: "Profili düzenle" }} />
+      <Stack.Screen options={{ title: t("edit.title") }} />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.avatarBlock}>
-          <Pressable onPress={pickAvatar} disabled={saving} accessibilityLabel="Profil fotoğrafını değiştir">
+          <Pressable onPress={pickAvatar} disabled={saving} accessibilityLabel={t("edit.changePhoto")}>
             <Avatar name={name || "?"} uri={shownAvatar} size={96} />
             {saving && pendingAvatar && (
               <View style={styles.avatarBusy}>
@@ -96,28 +97,28 @@ export default function ProfileEdit() {
           </Pressable>
           <View style={styles.avatarActions}>
             <Pressable onPress={pickAvatar} disabled={saving} hitSlop={8}>
-              <Text style={[styles.link, { color: colors.text }]}>{shownAvatar ? "Fotoğrafı değiştir" : "Fotoğraf ekle"}</Text>
+              <Text style={[styles.link, { color: colors.text }]}>{shownAvatar ? t("edit.changePhoto") : t("edit.addPhoto")}</Text>
             </Pressable>
             {shownAvatar && (
               <Pressable onPress={deleteAvatar} disabled={saving} hitSlop={8}>
-                <Text style={[styles.link, { color: colors.muted }]}>Kaldır</Text>
+                <Text style={[styles.link, { color: colors.muted }]}>{t("common.remove")}</Text>
               </Pressable>
             )}
           </View>
-          {pendingAvatar && <Muted>Fotoğraf "Kaydet"e basınca güncellenecek.</Muted>}
+          {pendingAvatar && <Muted>{t("edit.photoPending")}</Muted>}
         </View>
 
-        <Text style={[styles.label, { color: colors.text }]}>Görünen ad</Text>
+        <Text style={[styles.label, { color: colors.text }]}>{t("edit.name")}</Text>
         <TextInput value={name} onChangeText={setName} maxLength={24} autoCorrect={false} style={input} />
-        <Muted>2-24 karakter: harf, rakam, boşluk ve . _ -</Muted>
+        <Muted>{t("edit.nameRule")}</Muted>
 
-        <Text style={[styles.label, { color: colors.text }]}>Hakkında</Text>
+        <Text style={[styles.label, { color: colors.text }]}>{t("edit.about")}</Text>
         <TextInput
           value={bio}
           onChangeText={setBio}
           maxLength={160}
           multiline
-          placeholder="Kısa bir cümle: nereden, neye bakmayı seversin?"
+          placeholder={t("edit.aboutPlaceholder")}
           placeholderTextColor={colors.muted}
           style={[input, styles.bio]}
         />
@@ -126,15 +127,15 @@ export default function ProfileEdit() {
         <Modal visible={previewUri !== null} transparent animationType="fade" onRequestClose={() => setPreviewUri(null)}>
           <View style={styles.previewBackdrop}>
             <View style={[styles.previewCard, { backgroundColor: colors.background }]}>
-              <Text style={[styles.previewTitle, { color: colors.text }]}>Profilinde böyle görünecek</Text>
+              <Text style={[styles.previewTitle, { color: colors.text }]}>{t("edit.previewTitle")}</Text>
               <Avatar name={name || "?"} uri={previewUri} size={160} />
               <View style={styles.previewSmall}>
                 <Avatar name={name || "?"} uri={previewUri} size={44} />
-                <Text style={{ color: colors.muted, fontSize: 13 }}>Mesajlarda bu boyutta</Text>
+                <Text style={{ color: colors.muted, fontSize: 13 }}>{t("edit.previewSmall")}</Text>
               </View>
-              <Button label="Kullan" onPress={confirmAvatar} style={styles.previewButton} />
+              <Button label={t("edit.use")} onPress={confirmAvatar} style={styles.previewButton} />
               <Button
-                label="Başka fotoğraf seç"
+                label={t("capsule.pickAnother")}
                 variant="secondary"
                 onPress={() => {
                   setPreviewUri(null);
@@ -143,13 +144,13 @@ export default function ProfileEdit() {
                 style={styles.previewButton}
               />
               <Pressable onPress={() => setPreviewUri(null)} hitSlop={8}>
-                <Text style={{ color: colors.muted, fontWeight: "600" }}>Vazgeç</Text>
+                <Text style={{ color: colors.muted, fontWeight: "600" }}>{t("common.cancel")}</Text>
               </Pressable>
             </View>
           </View>
         </Modal>
 
-        <Button label={saving ? "Kaydediliyor..." : "Kaydet"} onPress={save} disabled={!changed || saving} style={styles.save} />
+        <Button label={saving ? t("common.saving") : t("common.save")} onPress={save} disabled={!changed || saving} style={styles.save} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

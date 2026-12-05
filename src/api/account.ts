@@ -8,7 +8,8 @@ export type Achievement = {
   key: string;
   name: string;
   icon: string; // Ionicons adı
-  description: string;
+  description: string; // nasıl kazanılır
+  earnedDescription: string; // kazanıldıktan sonra (geçmiş zaman)
   earnedAt?: string | null;
   equipped?: boolean;
 };

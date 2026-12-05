@@ -7,6 +7,7 @@ import { ScreenHeader } from "@/components/screen-header";
 import { RevealedCapsule, fetchRevealedCapsules } from "@/api/capsules";
 import { formatDate } from "@/utils/format";
 import { space, radius } from "@/constants/tokens";
+import { t } from "@/i18n";
 
 export default function Archive() {
   const colors = useColors();
@@ -33,7 +34,7 @@ export default function Archive() {
 
   return (
     <Screen>
-      <ScreenHeader title="Archive" />
+      <ScreenHeader title={t("tabs.archive")} />
       <FlatList
         contentContainerStyle={styles.content}
         data={capsules ?? []}
@@ -41,7 +42,7 @@ export default function Archive() {
         refreshing={refreshing}
         onRefresh={refresh}
         ListEmptyComponent={
-          <Muted>{error ? `Yüklenemedi: ${error}` : capsules ? "Henüz açılmış bir kapsül yok." : "Yükleniyor..."}</Muted>
+          <Muted>{error ? t("common.loadFailed", { error }) : capsules ? t("archive.empty") : t("common.loading")}</Muted>
         }
         renderItem={({ item }) => (
           <Pressable
@@ -52,7 +53,7 @@ export default function Archive() {
             <View style={styles.rowText}>
               <Text style={[styles.prompt, { color: colors.text }]} numberOfLines={1}>{item.prompt}</Text>
               <Text style={{ color: colors.muted }}>
-                {formatDate(item.opensAt)} · {item.participantCount} katılımcı
+                {t("archive.rowMeta", { date: formatDate(item.opensAt), n: item.participantCount })}
               </Text>
             </View>
           </Pressable>

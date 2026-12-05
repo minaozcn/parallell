@@ -48,7 +48,8 @@
           "photosPermission": "Kapsüle katılmak için bir fotoğraf seçebilmen gerekiyor.",
           "cameraPermission": "Kapsüle katılmak için o anı fotoğraflayabilmen gerekiyor."
         }
-      ]
+      ],
+      "expo-localization"
     ],
     "experiments": {
       "typedRoutes": true,

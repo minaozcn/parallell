@@ -14,6 +14,7 @@ import { formatDate, formatTime } from "@/utils/format";
 import { getApproxLocation } from "@/utils/location";
 import { ensurePermission, getPrefs, savePrefs, syncCapsuleNotifications } from "@/utils/notifications";
 import { space } from "@/constants/tokens";
+import { t } from "@/i18n";
 
 export default function Home() {
   const { colors, isDark } = usePalette();
@@ -41,10 +42,10 @@ export default function Home() {
   useEffect(() => {
     if (!askNotifications || celebrations.length > 0) return;
     setAskNotifications(false);
-    Alert.alert("Kapsül açılınca haber verelim mi?", "Sadece kapsül açıldığında bir bildirim gönderilir. Profil'den istediğin zaman değiştirebilirsin.", [
-      { text: "Şimdi değil", style: "cancel", onPress: () => savePrefs({ reveal: false, reminder: false, asked: true }) },
+    Alert.alert(t("home.notifyTitle"), t("home.notifyBody"), [
+      { text: t("common.notNow"), style: "cancel", onPress: () => savePrefs({ reveal: false, reminder: false, asked: true }) },
       {
-        text: "Evet",
+        text: t("common.yes"),
         onPress: async () => {
           const granted = await ensurePermission();
           await savePrefs({ reveal: granted, reminder: false, asked: true });
@@ -102,7 +103,7 @@ export default function Home() {
     if (source === "camera") {
       const permission = await ImagePicker.requestCameraPermissionsAsync();
       if (!permission.granted) {
-        Alert.alert("Kamera izni gerekli", "Fotoğraf çekmek için Ayarlar'dan kamera iznini açabilirsin.");
+        Alert.alert(t("home.cameraPermissionTitle"), t("home.cameraPermissionBody"));
         return;
       }
       result = await ImagePicker.launchCameraAsync(options);
@@ -115,27 +116,27 @@ export default function Home() {
   }
 
   function choosePhotoSource() {
-    Alert.alert("Katıl", "Bu anı nasıl paylaşmak istersin?", [
-      { text: "Fotoğraf çek", onPress: () => pickPhoto("camera") },
-      { text: "Galeriden seç", onPress: () => pickPhoto("library") },
-      { text: "Vazgeç", style: "cancel" },
+    Alert.alert(t("capsule.join"), t("home.joinBody"), [
+      { text: t("home.takePhoto"), onPress: () => pickPhoto("camera") },
+      { text: t("home.chooseFromLibrary"), onPress: () => pickPhoto("library") },
+      { text: t("common.cancel"), style: "cancel" },
     ]);
   }
 
   function confirmDelete() {
     const contribution = capsule?.myContribution;
     if (!contribution) return;
-    Alert.alert("Katkını sil", "Kazandığın elmaslar da geri alınacak. Kapsül açılana kadar yeniden katılabilirsin.", [
-      { text: "Vazgeç", style: "cancel" },
+    Alert.alert(t("home.deleteTitle"), t("home.deleteBody"), [
+      { text: t("common.cancel"), style: "cancel" },
       {
-        text: "Sil",
+        text: t("home.delete"),
         style: "destructive",
         onPress: async () => {
           try {
             await deleteContribution(contribution.id);
             await load();
           } catch (e) {
-            Alert.alert("Silinemedi", (e as Error).message);
+            Alert.alert(t("home.deleteFailed"), (e as Error).message);
           }
         },
       },
@@ -156,9 +157,9 @@ export default function Home() {
         </View>
 
         {loadError && !capsule ? (
-          <Muted>Yüklenemedi: {loadError}</Muted>
+          <Muted>{t("common.loadFailed", { error: loadError })}</Muted>
         ) : !capsule ? (
-          <Muted>Yükleniyor...</Muted>
+          <Muted>{t("common.loading")}</Muted>
         ) : (
           <CapsuleCard
             prompt={capsule.prompt}
@@ -176,9 +177,9 @@ export default function Home() {
           />
         )}
 
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>Geçmiş kapsüller</Text>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>{t("home.pastCapsules")}</Text>
         {revealed.length === 0 ? (
-          <Muted>Henüz açılmış bir kapsül yok. İlk kapsül açıldığında burada görünecek.</Muted>
+          <Muted>{t("home.noPastCapsules")}</Muted>
         ) : (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.pastList}>
             {revealed.slice(0, 10).map((c) => (

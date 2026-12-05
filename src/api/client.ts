@@ -1,5 +1,6 @@
 import * as SecureStore from "expo-secure-store";
 import { API_URL } from "./config";
+import { lang, t } from "@/i18n";
 
 const TOKEN_KEY = "parallell-user-token";
 let tokenPromise: Promise<string> | null = null;
@@ -11,7 +12,7 @@ function getToken(): Promise<string> {
       const saved = await SecureStore.getItemAsync(TOKEN_KEY);
       if (saved) return saved;
       const res = await fetch(`${API_URL}/api/users`, { method: "POST" });
-      if (!res.ok) throw new Error("Kullanıcı oluşturulamadı");
+      if (!res.ok) throw new Error(t("api.createUserFailed"));
       const { token } = await res.json();
       await SecureStore.setItemAsync(TOKEN_KEY, token);
       return token;
@@ -30,14 +31,14 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   try {
     res = await fetch(`${API_URL}${path}`, {
       ...options,
-      headers: { ...options.headers, "X-User-Token": token },
+      headers: { ...options.headers, "X-User-Token": token, "Accept-Language": lang }, // sunucu metinleri bu dilde döner
     });
   } catch (e) {
     console.warn(`İstek başarısız: ${options.method ?? "GET"} ${path}`, e);
-    throw new Error(`Sunucuya ulaşılamadı (${(e as Error).message})`);
+    throw new Error(t("api.unreachable", { error: (e as Error).message }));
   }
   if (res.status === 204) return undefined as T;
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.error ?? `Sunucu hatası: ${res.status}`);
+  if (!res.ok) throw new Error(body.error ?? t("api.serverError", { status: res.status }));
   return body as T;
 }

@@ -3,6 +3,7 @@ import { useColors } from "@/hooks/use-colors";
 import type { MyMoment } from "@/api/capsules";
 import { formatDate } from "@/utils/format";
 import { space, radius } from "@/constants/tokens";
+import { t } from "@/i18n";
 
 type Props = {
   moments: MyMoment[];
@@ -21,7 +22,7 @@ export function MomentsGrid({ moments, onOpen }: Props) {
           <View style={styles.overlay}>
             <Text style={styles.date}>{formatDate(m.opensAt)}</Text>
             {!m.revealed ? (
-              <Text style={styles.tag}>açılmadı</Text>
+              <Text style={styles.tag}>{t("moments.notOpened")}</Text>
             ) : m.reactionCount > 0 ? (
               <Text style={styles.tag}>✦ {m.reactionCount}</Text>
             ) : null}
@@ -29,7 +30,7 @@ export function MomentsGrid({ moments, onOpen }: Props) {
         </Pressable>
       ))}
       {moments.length === 0 && (
-        <Text style={{ color: colors.muted }}>Katıldığın kapsüller burada bir albüm gibi birikecek.</Text>
+        <Text style={{ color: colors.muted }}>{t("moments.empty")}</Text>
       )}
     </View>
   );

@@ -8,6 +8,7 @@ import { Avatar } from "@/components/avatar";
 import { Conversation, fetchConversations } from "@/api/social";
 import { formatDate } from "@/utils/format";
 import { space, radius } from "@/constants/tokens";
+import { t } from "@/i18n";
 
 export default function Messages() {
   const colors = useColors();
@@ -24,7 +25,7 @@ export default function Messages() {
 
   return (
     <Screen>
-      <ScreenHeader title="Mesajlar" />
+      <ScreenHeader title={t("tabs.messages")} />
       <FlatList
         data={items ?? []}
         keyExtractor={(c) => String(c.userId)}
@@ -32,10 +33,10 @@ export default function Messages() {
         ListEmptyComponent={
           <Muted>
             {error
-              ? `Yüklenemedi: ${error}`
+              ? t("common.loadFailed", { error })
               : items
-                ? "Henüz paralel bağlantın yok. Bir kapsülde birinin anına ✦ ver; o da seninkine verirse burada sohbetiniz açılır."
-                : "Yükleniyor..."}
+                ? t("messages.empty")
+                : t("common.loading")}
           </Muted>
         }
         renderItem={({ item }) => (
@@ -47,7 +48,7 @@ export default function Messages() {
             <View style={styles.rowText}>
               <Text style={[styles.name, { color: colors.text }]}>{item.displayName}</Text>
               <Text style={{ color: colors.muted }} numberOfLines={1}>
-                {item.lastMessage ?? "Paralel bağlantı kuruldu ✦"}
+                {item.lastMessage ?? t("messages.connected")}
               </Text>
             </View>
             <View style={styles.meta}>

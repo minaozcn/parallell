@@ -13,6 +13,7 @@ import { CosmeticFrame, frameThickness } from "@/components/cosmetic-frame";
 import { formatDate } from "@/utils/format";
 import { formatPlace } from "@/utils/location";
 import { space } from "@/constants/tokens";
+import { t } from "@/i18n";
 
 const PADDING = 20;
 const GAP = 8;
@@ -46,12 +47,12 @@ export default function CapsuleGallery() {
       flip(reacted);
       if (newConnection) {
         Alert.alert(
-          "Paralel bağlantı ✦",
-          `${newConnection.displayName} ile aynı anda birbirinizin anını gördünüz. Artık mesajlaşabilirsiniz.`,
+          t("gallery.newConnectionTitle"),
+          t("gallery.newConnectionBody", { name: newConnection.displayName }),
           [
-            { text: "Sonra", style: "cancel" },
+            { text: t("common.later"), style: "cancel" },
             {
-              text: "Mesaj gönder",
+              text: t("common.sendMessage"),
               onPress: () => {
                 setViewerIndex(null);
                 router.push({ pathname: "/chat/[id]", params: { id: String(newConnection.userId), name: newConnection.displayName } });
@@ -62,7 +63,7 @@ export default function CapsuleGallery() {
       }
     } catch (e) {
       flip(Boolean(photo.reacted));
-      Alert.alert("Olmadı", (e as Error).message);
+      Alert.alert(t("common.oops"), (e as Error).message);
     }
   }
 
@@ -70,20 +71,20 @@ export default function CapsuleGallery() {
     const send = async (reason: ReportReason) => {
       try {
         const { hidden } = await reportContribution(photo.id, reason);
-        Alert.alert("Teşekkürler", "Bildirimin alındı. Topluluğu güvenli tuttuğun için teşekkürler.");
+        Alert.alert(t("common.thanks"), t("gallery.reportThanks"));
         if (hidden) {
           setViewerIndex(null);
           load(); // fotoğraf gizlendi: galeriyi tazele
         }
       } catch (e) {
-        Alert.alert("Bildirilemedi", (e as Error).message);
+        Alert.alert(t("common.reportFailed"), (e as Error).message);
       }
     };
-    Alert.alert("Fotoğrafı bildir", "Neden bildiriyorsun?", [
-      { text: "Uygunsuz içerik", onPress: () => send("inappropriate") },
-      { text: "Spam / alakasız", onPress: () => send("spam") },
-      { text: "Diğer", onPress: () => send("other") },
-      { text: "Vazgeç", style: "cancel" },
+    Alert.alert(t("gallery.reportTitle"), t("gallery.reportQuestion"), [
+      { text: t("common.reasonInappropriate"), onPress: () => send("inappropriate") },
+      { text: t("gallery.reasonSpam"), onPress: () => send("spam") },
+      { text: t("common.reasonOther"), onPress: () => send("other") },
+      { text: t("common.cancel"), style: "cancel" },
     ]);
   }
 
@@ -97,14 +98,14 @@ export default function CapsuleGallery() {
       <View style={styles.top}>
         {gallery && (
           <Text style={{ color: colors.muted }}>
-            {formatDate(gallery.capsule.opensAt)} · {contributions.length} fotoğraf
-            {places > 0 ? ` · ${places} farklı yer` : ""}
+            {t("gallery.summary", { date: formatDate(gallery.capsule.opensAt), n: contributions.length })}
+            {places > 0 ? t("gallery.places", { n: places }) : ""}
           </Text>
         )}
         <Segmented
           options={[
-            { key: "grid", label: "Izgara" },
-            { key: "map", label: "Harita" },
+            { key: "grid", label: t("gallery.grid") },
+            { key: "map", label: t("gallery.map") },
           ]}
           value={mode}
           onChange={setMode}
@@ -123,7 +124,7 @@ export default function CapsuleGallery() {
           data={contributions}
           keyExtractor={(c) => String(c.id)}
           ListEmptyComponent={
-            <Muted>{error ? `Yüklenemedi: ${error}` : gallery ? "Bu kapsüle kimse katılmadı." : "Yükleniyor..."}</Muted>
+            <Muted>{error ? t("common.loadFailed", { error }) : gallery ? t("gallery.empty") : t("common.loading")}</Muted>
           }
           renderItem={({ item, index }) => (
             // Açılış animasyonu: fotoğraflar sırayla, aşağıdan yumuşakça belirir

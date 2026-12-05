@@ -10,12 +10,13 @@ import { Screen, Muted } from "@/components/screen";
 import { ShopItem, equipItem, fetchMe, fetchShopItems, purchaseItem } from "@/api/account";
 import { useAppTheme } from "@/hooks/app-theme";
 import { space, radius } from "@/constants/tokens";
+import { t } from "@/i18n";
 
 type Tab = "border" | "frame" | "theme";
 const TABS: { key: Tab; label: string }[] = [
-  { key: "border", label: "Kenarlıklar" },
-  { key: "frame", label: "Çerçeveler" },
-  { key: "theme", label: "Temalar" },
+  { key: "border", label: t("rewards.tabBorders") },
+  { key: "frame", label: t("rewards.tabFrames") },
+  { key: "theme", label: t("rewards.tabThemes") },
 ];
 
 export default function Rewards() {
@@ -46,21 +47,21 @@ export default function Rewards() {
       setThemeStyle(equipped.theme); // tema değiştiyse tüm uygulama anında yeni renklere geçer
       await load();
     } catch (e) {
-      Alert.alert("Değiştirilemedi", (e as Error).message);
+      Alert.alert(t("common.changeFailed"), (e as Error).message);
     }
   }
 
   function buy(item: ShopItem) {
-    Alert.alert(item.name, item.price === 0 ? "Bu eşya şu an ücretsiz." : `${item.price} elmas harcanacak.`, [
-      { text: "Vazgeç", style: "cancel" },
+    Alert.alert(item.name, item.price === 0 ? t("rewards.freeItem") : t("rewards.willSpend", { n: item.price }), [
+      { text: t("common.cancel"), style: "cancel" },
       {
-        text: "Satın al",
+        text: t("rewards.buy"),
         onPress: async () => {
           try {
             await purchaseItem(item.id);
             await load();
           } catch (e) {
-            Alert.alert("Satın alınamadı", (e as Error).message);
+            Alert.alert(t("rewards.buyFailed"), (e as Error).message);
           }
         },
       },
@@ -72,13 +73,13 @@ export default function Rewards() {
 
   return (
     <Screen>
-      <ScreenHeader title="Rewards" />
+      <ScreenHeader title={t("tabs.rewards")} />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={[styles.balance, { backgroundColor: colors.card }]}>
-          <Text style={{ color: colors.muted }}>Elmas bakiyen</Text>
+          <Text style={{ color: colors.muted }}>{t("rewards.balance")}</Text>
           <Points value={points} size={30} />
         </View>
-        {error && <Muted>Yüklenemedi: {error}</Muted>}
+        {error && <Muted>{t("common.loadFailed", { error })}</Muted>}
 
         <Segmented options={TABS} value={tab} onChange={setTab} />
 
@@ -98,7 +99,7 @@ export default function Rewards() {
                     ]}
                   >
                     <Text style={{ color: item.equipped ? colors.text : colors.buttonText, fontWeight: "600" }}>
-                      {item.equipped ? "Çıkar" : "Kullan"}
+                      {item.equipped ? t("rewards.unequip") : t("rewards.equip")}
                     </Text>
                   </Pressable>
                 ) : (
@@ -108,7 +109,7 @@ export default function Rewards() {
                     style={[styles.action, { backgroundColor: colors.buttonBackground }, !affordable && { opacity: 0.4 }]}
                   >
                     <Text style={{ color: colors.buttonText, fontWeight: "600" }}>
-                      {item.price === 0 ? "Ücretsiz al" : `${item.price} elmas`}
+                      {item.price === 0 ? t("rewards.getFree") : t("common.diamonds", { n: item.price })}
                     </Text>
                   </Pressable>
                 )}

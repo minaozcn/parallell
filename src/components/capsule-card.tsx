@@ -3,6 +3,7 @@ import { useColors } from "@/hooks/use-colors";
 import { useNow } from "@/hooks/use-now";
 import { formatCountdown } from "@/utils/format";
 import { space, radius } from "@/constants/tokens";
+import { t } from "@/i18n";
 
 export type ContributionStatus = "idle" | "uploading" | "failed" | "submitted";
 
@@ -50,37 +51,40 @@ export function CapsuleCard(p: Props) {
       <View style={styles.body}>
         <Text style={[styles.prompt, { color: colors.text }]}>{p.prompt}</Text>
         <Text style={[styles.meta, { color: colors.muted }]}>
-          {p.participantCount} katılımcı · {revealed ? "açıldı" : `${p.opensAt}'de açılır`}
+          {t("capsule.meta", {
+            n: p.participantCount,
+            when: revealed ? t("capsule.opened") : t("capsule.opensAt", { time: p.opensAt }),
+          })}
         </Text>
         {!revealed && (
-          <Text style={[styles.countdown, { color: colors.text }]}>{formatCountdown(remaining)} sonra açılıyor</Text>
+          <Text style={[styles.countdown, { color: colors.text }]}>{t("capsule.countdown", { time: formatCountdown(remaining) })}</Text>
         )}
 
-        {revealed && primary("Kapsül açıldı · Galeriyi gör", p.onOpenGallery)}
+        {revealed && primary(t("capsule.openGallery"), p.onOpenGallery)}
 
-        {!revealed && p.status === "idle" && primary("Katıl", p.onJoin)}
+        {!revealed && p.status === "idle" && primary(t("capsule.join"), p.onJoin)}
 
         {!revealed && p.status === "uploading" && (
           <View style={styles.row}>
             <ActivityIndicator color={colors.text} />
-            <Text style={[styles.meta, { color: colors.text }]}>Gönderiliyor...</Text>
+            <Text style={[styles.meta, { color: colors.text }]}>{t("capsule.sending")}</Text>
           </View>
         )}
 
         {!revealed && p.status === "failed" && (
           <>
-            <Text style={[styles.status, { color: colors.text }]}>Gönderilemedi: {p.error}</Text>
-            {primary("Tekrar dene", p.onRetry)}
-            {secondary("Başka fotoğraf seç", p.onJoin)}
+            <Text style={[styles.status, { color: colors.text }]}>{t("capsule.sendFailed", { error: p.error ?? "" })}</Text>
+            {primary(t("capsule.retry"), p.onRetry)}
+            {secondary(t("capsule.pickAnother"), p.onJoin)}
           </>
         )}
 
         {!revealed && p.status === "submitted" && (
           <>
             <Text style={[styles.status, { color: colors.text }]}>
-              ✓ Katkın gönderildi. {p.opensAt}'de diğerleriyle birlikte açılacak.
+              {t("capsule.submitted", { time: p.opensAt })}
             </Text>
-            {secondary("Katkımı sil", p.onDelete)}
+            {secondary(t("capsule.deleteMine"), p.onDelete)}
           </>
         )}
       </View>

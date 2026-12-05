@@ -1,22 +1,89 @@
-// Rozet tanımları ve kazanma kuralları. Yeni rozet eklemek = bu listeye bir satır eklemek.
+// Rozet tanımları ve kazanma kuralları. Yeni rozet eklemek = bu listeye bir kayıt eklemek (iki dilde).
 // icon: uygulamadaki Ionicons ikon adı.
 export const ACHIEVEMENTS = [
-  { key: "first-light", name: "İlk ışık", icon: "sparkles-outline", description: "İlk kapsülüne katıl." },
-  { key: "early-bird", name: "Erken kuş", icon: "sunny-outline", description: "Bir kapsüle ilk katılan sen ol." },
-  { key: "top-ten", name: "İlk ondakiler", icon: "ribbon-outline", description: "Bir kapsüle ilk 10 kişi arasında katıl." },
-  { key: "close-call", name: "Kıl payı", icon: "hourglass-outline", description: "Kapsül açılmadan önceki son 5 dakikada katıl." },
-  { key: "night-owl", name: "Gece kuşu", icon: "moon-outline", description: "Gece yarısı ile sabah 5 arasında katıl." },
-  { key: "sunrise", name: "Gün doğumu", icon: "partly-sunny-outline", description: "Sabah 5 ile 8 arasında katıl." },
-  { key: "neighbors", name: "Komşular", icon: "people-outline", description: "Aynı kapsüle seninle aynı şehirden biri daha katılsın." },
-  { key: "second-thought", name: "İkinci düşünce", icon: "refresh-outline", description: "Katkını silip yeniden gönder." },
-  { key: "wanderer", name: "Gezgin", icon: "map-outline", description: "3 farklı şehirden katıl." },
-  { key: "world-citizen", name: "Dünya vatandaşı", icon: "earth-outline", description: "3 farklı ülkeden katıl." },
-  { key: "seven-days", name: "Haftanın her günü", icon: "calendar-outline", description: "Haftanın 7 farklı gününde en az birer kez katıl." },
-  { key: "full-month", name: "Dolu bir ay", icon: "albums-outline", description: "Bir ay içinde 10 kapsüle katıl." },
-  { key: "welcome-back", name: "Yeniden merhaba", icon: "hand-left-outline", description: "30 günlük bir aradan sonra geri dön." },
-  { key: "ten-moments", name: "On an", icon: "medal-outline", description: "Toplam 10 kapsüle katıl." },
-  { key: "fifty-moments", name: "Elli an", icon: "trophy-outline", description: "Toplam 50 kapsüle katıl." },
+  {
+    key: "first-light", icon: "sparkles-outline",
+    tr: { name: "İlk ışık", description: "İlk kapsülüne katıl.", earned: "İlk kapsülüne katıldın." },
+    en: { name: "First light", description: "Join your first capsule.", earned: "You joined your first capsule." },
+  },
+  {
+    key: "early-bird", icon: "sunny-outline",
+    tr: { name: "Erken kuş", description: "Bir kapsüle ilk katılan sen ol.", earned: "Bir kapsüle ilk sen katıldın." },
+    en: { name: "Early bird", description: "Be the first to join a capsule.", earned: "You were the first to join a capsule." },
+  },
+  {
+    key: "top-ten", icon: "ribbon-outline",
+    tr: { name: "İlk ondakiler", description: "Bir kapsüle ilk 10 kişi arasında katıl.", earned: "Bir kapsüle ilk 10 kişi arasında katıldın." },
+    en: { name: "Top ten", description: "Join a capsule among the first 10 people.", earned: "You joined a capsule among the first 10." },
+  },
+  {
+    key: "close-call", icon: "hourglass-outline",
+    tr: { name: "Kıl payı", description: "Kapsül açılmadan önceki son 5 dakikada katıl.", earned: "Kapsül açılmadan son 5 dakikada katıldın." },
+    en: { name: "Close call", description: "Join in the last 5 minutes before a capsule opens.", earned: "You joined in the last 5 minutes." },
+  },
+  {
+    key: "night-owl", icon: "moon-outline",
+    tr: { name: "Gece kuşu", description: "Gece yarısı ile sabah 5 arasında katıl.", earned: "Gece yarısından sonra katıldın." },
+    en: { name: "Night owl", description: "Join between midnight and 5 am.", earned: "You joined after midnight." },
+  },
+  {
+    key: "sunrise", icon: "partly-sunny-outline",
+    tr: { name: "Gün doğumu", description: "Sabah 5 ile 8 arasında katıl.", earned: "Sabahın erken saatinde katıldın." },
+    en: { name: "Sunrise", description: "Join between 5 and 8 am.", earned: "You joined in the early morning." },
+  },
+  {
+    key: "neighbors", icon: "people-outline",
+    tr: { name: "Komşular", description: "Aynı kapsüle seninle aynı şehirden biri daha katılsın.", earned: "Aynı kapsüle seninle aynı şehirden biri daha katıldı." },
+    en: { name: "Neighbors", description: "Have someone from your city join the same capsule.", earned: "Someone from your city joined the same capsule." },
+  },
+  {
+    key: "second-thought", icon: "refresh-outline",
+    tr: { name: "İkinci düşünce", description: "Katkını silip yeniden gönder.", earned: "Katkını silip yeniden gönderdin." },
+    en: { name: "Second thought", description: "Delete your photo and send a new one.", earned: "You swapped your photo for a new one." },
+  },
+  {
+    key: "wanderer", icon: "map-outline",
+    tr: { name: "Gezgin", description: "3 farklı şehirden katıl.", earned: "3 farklı şehirden katıldın." },
+    en: { name: "Wanderer", description: "Join from 3 different cities.", earned: "You joined from 3 different cities." },
+  },
+  {
+    key: "world-citizen", icon: "earth-outline",
+    tr: { name: "Dünya vatandaşı", description: "3 farklı ülkeden katıl.", earned: "3 farklı ülkeden katıldın." },
+    en: { name: "World citizen", description: "Join from 3 different countries.", earned: "You joined from 3 different countries." },
+  },
+  {
+    key: "seven-days", icon: "calendar-outline",
+    tr: { name: "Haftanın her günü", description: "Haftanın 7 farklı gününde en az birer kez katıl.", earned: "Haftanın her gününde en az bir kez katıldın." },
+    en: { name: "Every day of the week", description: "Join at least once on each day of the week.", earned: "You've joined on every day of the week." },
+  },
+  {
+    key: "full-month", icon: "albums-outline",
+    tr: { name: "Dolu bir ay", description: "Bir ay içinde 10 kapsüle katıl.", earned: "Bir ayda 10 kapsüle katıldın." },
+    en: { name: "Full month", description: "Join 10 capsules in one month.", earned: "You joined 10 capsules in a month." },
+  },
+  {
+    key: "welcome-back", icon: "hand-left-outline",
+    tr: { name: "Yeniden merhaba", description: "30 günlük bir aradan sonra geri dön.", earned: "30 gün aradan sonra geri döndün." },
+    en: { name: "Welcome back", description: "Come back after a 30-day break.", earned: "You came back after 30 days." },
+  },
+  {
+    key: "ten-moments", icon: "medal-outline",
+    tr: { name: "On an", description: "Toplam 10 kapsüle katıl.", earned: "Toplam 10 kapsüle katıldın." },
+    en: { name: "Ten moments", description: "Join 10 capsules in total.", earned: "You've joined 10 capsules." },
+  },
+  {
+    key: "fifty-moments", icon: "trophy-outline",
+    tr: { name: "Elli an", description: "Toplam 50 kapsüle katıl.", earned: "Toplam 50 kapsüle katıldın." },
+    en: { name: "Fifty moments", description: "Join 50 capsules in total.", earned: "You've joined 50 capsules." },
+  },
 ];
+
+// Uygulamaya gönderilecek hâli: istenen dilde ad, nasıl kazanılır ve kazanıldıktan sonraki açıklama
+export function localizeAchievement(a, lang) {
+  if (!a) return null;
+  const text = a[lang] ?? a.tr;
+  return { key: a.key, icon: a.icon, name: text.name, description: text.description, earnedDescription: text.earned };
+}
 
 const ACTIVE = "user_id = ? AND deleted_at IS NULL";
 const istanbulHour = (date) => (date.getUTCHours() + 3) % 24;

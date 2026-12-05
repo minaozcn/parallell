@@ -33,7 +33,7 @@ export function AchievementGrid({ achievements, onToggle }: Props) {
           >
             <Ionicons name={(earned ? a.icon : "lock-closed-outline") as IconName} size={26} color={colors.text} />
             <Text style={[styles.name, { color: colors.text }]} numberOfLines={1}>{a.name}</Text>
-            <Text style={[styles.desc, { color: colors.muted }]} numberOfLines={3}>{a.description}</Text>
+            <Text style={[styles.desc, { color: colors.muted }]} numberOfLines={3}>{earned ? a.earnedDescription : a.description}</Text>
           </Pressable>
         );
       })}

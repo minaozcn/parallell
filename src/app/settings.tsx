@@ -5,6 +5,7 @@ import { useColors } from "@/hooks/use-colors";
 import { fetchCurrentCapsule } from "@/api/capsules";
 import { NotificationPrefs, ensurePermission, getPrefs, savePrefs, syncCapsuleNotifications } from "@/utils/notifications";
 import { space, radius } from "@/constants/tokens";
+import { t } from "@/i18n";
 
 export default function Settings() {
   const colors = useColors();
@@ -17,7 +18,7 @@ export default function Settings() {
   async function update(change: Partial<NotificationPrefs>) {
     if (!prefs) return;
     if (Object.values(change).some(Boolean) && !(await ensurePermission())) {
-      Alert.alert("Bildirim izni kapalı", "Telefonunun Ayarlar > Bildirimler bölümünden izin verebilirsin.");
+      Alert.alert(t("settings.permissionTitle"), t("settings.permissionBody"));
       return;
     }
     const next = { ...prefs, ...change, asked: true };
@@ -41,23 +42,23 @@ export default function Settings() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.background }} contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: "Ayarlar" }} />
+      <Stack.Screen options={{ title: t("settings.title") }} />
 
-      <Text style={[styles.group, { color: colors.muted }]}>BİLDİRİMLER</Text>
+      <Text style={[styles.group, { color: colors.muted }]}>{t("settings.groupNotifications")}</Text>
       <View style={[styles.card, { backgroundColor: colors.card }]}>
         {prefs && (
           <>
-            {row("Kapsül açılınca", "Fotoğraflar görünür olduğunda haber ver", prefs.reveal, (v) => update({ reveal: v }))}
+            {row(t("settings.reveal"), t("settings.revealHint"), prefs.reveal, (v) => update({ reveal: v }))}
             <View style={[styles.divider, { backgroundColor: colors.background }]} />
-            {row("Son 1 saat hatırlatması", "Sadece henüz katılmadıysan", prefs.reminder, (v) => update({ reminder: v }))}
+            {row(t("settings.reminder"), t("settings.reminderHint"), prefs.reminder, (v) => update({ reminder: v }))}
           </>
         )}
       </View>
 
-      <Text style={[styles.group, { color: colors.muted }]}>HESAP</Text>
+      <Text style={[styles.group, { color: colors.muted }]}>{t("settings.groupAccount")}</Text>
       <View style={[styles.card, { backgroundColor: colors.card }]}>
         <Text style={[styles.rowHint, { color: colors.muted, padding: space.md }]}>
-          Hesabın bu cihaza bağlı anonim bir kimlik. Uygulamayı silersen elmasların, rozetlerin ve sohbetlerin kaybolur.
+          {t("settings.accountNote")}
         </Text>
       </View>
     </ScrollView>

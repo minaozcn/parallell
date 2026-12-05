@@ -2,6 +2,7 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as Notifications from "expo-notifications";
 import { AppThemeProvider, usePalette } from "@/hooks/app-theme";
+import { t } from "@/i18n";
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -26,11 +27,11 @@ function RootStack() {
         }}
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="capsule/[id]" options={{ title: "", headerBackTitle: "Geri" }} />
-        <Stack.Screen name="user/[id]" options={{ title: "", headerBackTitle: "Geri" }} />
-        <Stack.Screen name="chat/[id]" options={{ title: "", headerBackTitle: "Geri" }} />
-        <Stack.Screen name="settings" options={{ title: "Ayarlar", headerBackTitle: "Geri" }} />
-        <Stack.Screen name="profile-edit" options={{ title: "Profili düzenle", presentation: "modal" }} />
+        <Stack.Screen name="capsule/[id]" options={{ title: "", headerBackTitle: t("common.back") }} />
+        <Stack.Screen name="user/[id]" options={{ title: "", headerBackTitle: t("common.back") }} />
+        <Stack.Screen name="chat/[id]" options={{ title: "", headerBackTitle: t("common.back") }} />
+        <Stack.Screen name="settings" options={{ title: t("settings.title"), headerBackTitle: t("common.back") }} />
+        <Stack.Screen name="profile-edit" options={{ title: t("edit.title"), presentation: "modal" }} />
       </Stack>
     </>
   );

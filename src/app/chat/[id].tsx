@@ -7,6 +7,7 @@ import { Muted } from "@/components/screen";
 import { Message, fetchMessages, sendMessage } from "@/api/social";
 import { formatTime } from "@/utils/format";
 import { space, radius } from "@/constants/tokens";
+import { t } from "@/i18n";
 
 const POLL_MS = 4000; // basit yaklaşım: ekran açıkken 4 saniyede bir yeni mesajları sor
 
@@ -44,7 +45,7 @@ export default function Chat() {
       setMessages((m) => [message, ...(m ?? [])]);
       setText("");
     } catch (e) {
-      Alert.alert("Gönderilemedi", (e as Error).message); // yazdığın metin silinmez, tekrar deneyebilirsin
+      Alert.alert(t("chat.sendFailed"), (e as Error).message); // yazdığın metin silinmez, tekrar deneyebilirsin
     } finally {
       setSending(false);
     }
@@ -61,7 +62,7 @@ export default function Chat() {
           title: name ?? "",
           headerRight: () => (
             <Pressable onPress={() => router.push({ pathname: "/user/[id]", params: { id: String(userId) } })} hitSlop={12}>
-              <Text style={{ color: colors.text, fontWeight: "600" }}>Profil</Text>
+              <Text style={{ color: colors.text, fontWeight: "600" }}>{t("chat.profile")}</Text>
             </Pressable>
           ),
         }}
@@ -73,7 +74,7 @@ export default function Chat() {
         contentContainerStyle={styles.list}
         ListEmptyComponent={
           <View style={styles.empty}>
-            <Muted>{error ?? (messages ? "Paralel bağlantınız kuruldu. İlk mesajı sen yaz ✦" : "Yükleniyor...")}</Muted>
+            <Muted>{error ?? (messages ? t("chat.empty") : t("common.loading"))}</Muted>
           </View>
         }
         renderItem={({ item }) => (
@@ -94,7 +95,7 @@ export default function Chat() {
         <TextInput
           value={text}
           onChangeText={setText}
-          placeholder="Mesaj yaz"
+          placeholder={t("chat.placeholder")}
           placeholderTextColor={colors.muted}
           multiline
           maxLength={1000}

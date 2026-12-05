@@ -2,6 +2,7 @@ import { FlatList, Image, Modal, Pressable, StyleSheet, Text, View, useWindowDim
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Contribution } from "@/api/capsules";
 import { formatPlace } from "@/utils/location";
+import { t } from "@/i18n";
 
 export type ViewerPhoto = Pick<Contribution, "id" | "photoUrl" | "city" | "country"> & {
   mine?: boolean;
@@ -42,7 +43,7 @@ export function PhotoViewer({ photos, index, onClose, onReport, onReact, onOpenO
 
                 {!item.mine && onReport && (
                   <Pressable onPress={() => onReport(item)} hitSlop={12} style={[styles.report, { top: insets.top + 12 }]}>
-                    <Text style={styles.reportText}>Bildir</Text>
+                    <Text style={styles.reportText}>{t("common.report")}</Text>
                   </Pressable>
                 )}
 
@@ -63,7 +64,7 @@ export function PhotoViewer({ photos, index, onClose, onReport, onReact, onOpenO
                       onPress={() => onReact(item)}
                       hitSlop={12}
                       style={[styles.react, item.reacted && styles.reacted]}
-                      accessibilityLabel={item.reacted ? "Tepkiyi geri al" : "Bu anı gördüm"}
+                      accessibilityLabel={item.reacted ? t("viewer.unreact") : t("viewer.react")}
                     >
                       <Text style={[styles.reactText, item.reacted && { color: "#3D3530" }]}>✦</Text>
                     </Pressable>

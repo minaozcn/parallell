@@ -1,5 +1,6 @@
 import * as Notifications from "expo-notifications";
 import * as SecureStore from "expo-secure-store";
+import { t } from "@/i18n";
 
 // Bildirimler telefonda zamanlanır (yerel bildirim): kapsülün açılış saati zaten belli, sunucuya gerek yok.
 
@@ -41,13 +42,13 @@ export async function syncCapsuleNotifications(capsule: { prompt: string; opensA
 
   if (prefs.reveal && opensAt > now) {
     await Notifications.scheduleNotificationAsync({
-      content: { title: "Kapsül açıldı ✦", body: `"${capsule.prompt}": dünyanın dört bir yanından anlar seni bekliyor.` },
+      content: { title: t("notif.revealTitle"), body: t("notif.revealBody", { prompt: capsule.prompt }) },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(opensAt) },
     });
   }
   if (prefs.reminder && !capsule.joined && reminderAt > now) {
     await Notifications.scheduleNotificationAsync({
-      content: { title: "Kapsülün açılmasına 1 saat var", body: `Bugünün anı: "${capsule.prompt}"` },
+      content: { title: t("notif.reminderTitle"), body: t("notif.reminderBody", { prompt: capsule.prompt }) },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(reminderAt) },
     });
   }
